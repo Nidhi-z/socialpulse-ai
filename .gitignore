@@ -11,3 +11,5 @@ data/x_dataset*.csv
 data/x/
 live.db
 colab-upload*
+.env
+*.session
