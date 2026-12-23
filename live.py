@@ -141,7 +141,7 @@ def build_live_summary(
     last_new_posts=0,
     last_fetch_at=None,
     show_handles=False,
-    latest_limit=30,
+    latest_limit=500,
 ):
     """Read live.db (stdlib only) and summarize overall sentiment, emotions, timeline, and latest posts."""
     summary = {
@@ -303,9 +303,8 @@ def build_live_summary(
             latest_posts = []
             for r in latest_rows:
                 sent = round(float(r["sentiment"]), 2) if r["sentiment"] is not None else None
+                # Keep full original UTF-8 text so search works across the entire post.
                 text = str(r["text"] or "").strip()
-                if len(text) > 280:
-                    text = text[:277] + "..."
                 latest_posts.append(
                     {
                         "id": int(r["id"]),

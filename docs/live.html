@@ -45,9 +45,13 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:16p
 .controls-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .ctrl-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
 .ctrl-btn:hover{background:#f5f1fc;border-color:#d8cdf4}
+.ctrl-btn:disabled{opacity:.65;cursor:wait}
 .ctrl-btn.primary{background:#8f7be0;border-color:#8f7be0;color:#fff}
 .ctrl-btn.primary:hover{background:#7b66d4}
 .countdown{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:86px;text-align:right}
+.refresh-note{font-size:11.5px;color:var(--muted);text-align:right;max-width:460px}
+.refresh-note.err{color:#922f4b;font-weight:700}
+.feed-more{margin-top:12px;display:flex;justify-content:center}
 .banner{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-radius:18px;padding:12px 16px;margin-bottom:16px;font-size:13.5px;border:1px solid transparent}
 .banner.sample{background:#fff8df;border-color:#efe0a5;color:#665410}
 .banner.error{background:#fdebf0;border-color:#f2c4d1;color:#8a2c47}
@@ -124,7 +128,12 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:16p
 .filter-pills{display:flex;gap:6px;flex-wrap:wrap}
 .fpill{border:1px solid var(--line);background:#faf8fd;color:var(--muted);border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 .fpill.on{background:var(--lav);border-color:#cfc3f7;color:var(--ink)}
-.search-input{border:1px solid var(--line);background:#faf8fd;color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;min-width:200px}
+.search-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.search-input{border:1px solid var(--line);background:#faf8fd;color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;min-width:220px}
+.search-clear{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:5px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;display:none}
+.search-clear:hover{background:#f5f1fc;color:var(--ink)}
+.read-more{border:0;background:transparent;color:#5e49bd;padding:0;margin-left:4px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.read-more:hover{text-decoration:underline}
 .feed-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 .feed-item{background:#faf8fd;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0}
 .feed-item p{margin:0;font-size:13.5px;word-break:break-word}
@@ -164,9 +173,10 @@ footer{margin-top:26px;color:var(--muted);font-size:12.5px;text-align:center;lin
       <div class="badges" id="badges" aria-live="polite"></div>
       <div class="controls-bar">
         <button class="ctrl-btn" id="toggleRefresh" type="button" aria-pressed="true">Auto-refresh: ON</button>
-        <button class="ctrl-btn primary" id="refreshNow" type="button">Refresh now</button>
+        <button class="ctrl-btn primary" id="refreshNow" type="button" title="Reloads the latest generated dashboard data file (does not fetch from Telegram)">Refresh Now</button>
         <span class="countdown" id="countdown" aria-live="off">Next: 60s</span>
       </div>
+      <div class="refresh-note" id="refreshStatus" aria-live="polite">Reloads latest generated dashboard data (run live.py to fetch new Telegram posts)</div>
     </div>
   </header>
 
@@ -234,7 +244,10 @@ footer{margin-top:26px;color:var(--muted);font-size:12.5px;text-align:center;lin
           <button class="fpill" type="button" data-f="neutral">Neutral</button>
           <button class="fpill" type="button" data-f="negative">Negative</button>
         </div>
-        <input class="search-input" id="feedSearch" type="search" placeholder="Search posts, emotion, language…" aria-label="Search latest posts">
+        <div class="search-wrap">
+          <input class="search-input" id="feedSearch" type="search" placeholder="Search English or Hindi text, user, emotion…" aria-label="Search latest posts">
+          <button class="search-clear" id="clearSearch" type="button" aria-label="Clear search">Clear</button>
+        </div>
       </div>
     </div>
     <div id="feed"></div>
@@ -257,9 +270,14 @@ footer{margin-top:26px;color:var(--muted);font-size:12.5px;text-align:center;lin
 
   let D = window.DATA || null;
   let charts = [], cy = null, playTimer = null, tickTimer = null;
-  let sel = null, tab = 'timeline', feedFilter = 'all', feedQuery = '';
-  let autoRefresh = true, remaining = REFRESH_SEC_DEFAULT, fetchError = null;
+  let sel = null, tab = 'timeline', feedFilter = 'all', feedQuery = '', showAllFeed = false;
+  let expandedPosts = new Set();
+  let autoRefresh = true, remaining = REFRESH_SEC_DEFAULT, fetchError = null, isRefreshing = false, lastReloadNote = '';
   const canFetchJson = location.protocol === 'http:' || location.protocol === 'https:';
+  const norm = s => {
+    const str = String(s ?? '');
+    return (typeof str.normalize === 'function' ? str.normalize('NFC') : str).toLowerCase();
+  };
 
   function loadState() {
     try {
@@ -267,12 +285,13 @@ footer{margin-top:26px;color:var(--muted);font-size:12.5px;text-align:center;lin
       if (s.sel !== undefined && s.sel !== null) sel = s.sel;
       if (s.tab && ['timeline','audience','network','spread'].includes(s.tab)) tab = s.tab;
       if (s.feedFilter && ['all','positive','neutral','negative'].includes(s.feedFilter)) feedFilter = s.feedFilter;
+      if (typeof s.feedQuery === 'string') feedQuery = s.feedQuery;
       if (typeof s.autoRefresh === 'boolean') autoRefresh = s.autoRefresh;
     } catch (_) {}
   }
   function saveState() {
     try {
-      sessionStorage.setItem(STATE_KEY, JSON.stringify({ sel, tab, feedFilter, autoRefresh }));
+      sessionStorage.setItem(STATE_KEY, JSON.stringify({ sel, tab, feedFilter, feedQuery, autoRefresh }));
     } catch (_) {}
   }
 
@@ -897,33 +916,79 @@ footer{margin-top:26px;color:var(--muted);font-size:12.5px;text-align:center;lin
 
   function renderFeed(live) {
     const allPosts = Array.isArray(live.latest_posts) ? live.latest_posts : [];
-    const q = feedQuery.trim().toLowerCase();
+    const counts = { all: allPosts.length, positive: 0, neutral: 0, negative: 0 };
+    allPosts.forEach(p => {
+      if (p.sentiment_label === 'positive' || p.sentiment_label === 'neutral' || p.sentiment_label === 'negative') {
+        counts[p.sentiment_label]++;
+      }
+    });
+    const labels = { all: 'All', positive: 'Positive', neutral: 'Neutral', negative: 'Negative' };
+    document.querySelectorAll('#feedFilters .fpill').forEach(btn => {
+      const f = btn.dataset.f;
+      btn.textContent = `${labels[f]} (${counts[f] ?? 0})`;
+      btn.classList.toggle('on', f === feedFilter);
+      btn.setAttribute('aria-pressed', String(f === feedFilter));
+    });
+
+    const q = norm(feedQuery.trim());
+    const clearBtn = document.getElementById('clearSearch');
+    if (clearBtn) clearBtn.style.display = feedQuery ? 'inline-block' : 'none';
     const filtered = allPosts.filter(p => {
       if (feedFilter !== 'all' && p.sentiment_label !== feedFilter) return false;
       if (!q) return true;
-      return `${p.text} ${p.user} ${p.emotion} ${p.stance} ${p.lang} ${p.platform}`.toLowerCase().includes(q);
+      const sentScore = p.sentiment != null ? `${p.sentiment > 0 ? '+' : ''}${Number(p.sentiment).toFixed(2)}` : 'unscored';
+      const haystack = norm(
+        `${p.text} ${p.user} ${p.lang} ${p.sentiment_label} ${sentScore} ${p.emotion} ${p.stance} ${p.platform} ${p.segment} ${p.created_at}`
+      );
+      return haystack.includes(q);
     });
+    const defaultCap = (feedFilter === 'all' && !q && !showAllFeed) ? 30 : filtered.length;
+    const shown = filtered.slice(0, defaultCap);
+    const totalStored = Number(live.total_db_posts || allPosts.length);
     document.getElementById('feedSub').textContent =
-      `Showing ${filtered.length} of ${allPosts.length} most recent posts` + (D && D.meta && D.meta.handles_hidden === false ? ' (real handles shown)' : ' (handles hashed)');
-
-    document.querySelectorAll('#feedFilters .fpill').forEach(btn => {
-      btn.classList.toggle('on', btn.dataset.f === feedFilter);
-      btn.setAttribute('aria-pressed', String(btn.dataset.f === feedFilter));
-    });
+      `Showing ${shown.length} of ${filtered.length} matching posts (${totalStored} total in live.db` +
+      (D && D.meta && D.meta.handles_hidden === false ? ', real handles shown)' : ', handles hashed)');
 
     const container = document.getElementById('feed');
-    if (!filtered.length) {
-      container.innerHTML = allPosts.length
-        ? '<div class="empty">No posts match the current filter.</div>'
-        : '<div class="empty">No collected posts available yet. Run <code>live.py</code> to populate <code>live.db</code>.</div>';
+    if (!shown.length) {
+      if (allPosts.length) {
+        const ctxMsg = q ? ` for “${esc(feedQuery.trim())}”` : '';
+        const filtMsg = feedFilter !== 'all' ? ` in ${esc(labels[feedFilter] || feedFilter)}` : '';
+        container.innerHTML = `<div class="empty"><b>No matching posts found</b>${ctxMsg}${filtMsg}.<br><button class="ctrl-btn" type="button" id="resetFeedFilters" style="margin-top:10px">Clear search &amp; filters</button></div>`;
+        const resetBtn = document.getElementById('resetFeedFilters');
+        if (resetBtn) {
+          resetBtn.onclick = () => {
+            feedQuery = '';
+            feedFilter = 'all';
+            showAllFeed = false;
+            const input = document.getElementById('feedSearch');
+            if (input) input.value = '';
+            saveState();
+            renderFeed(live);
+          };
+        }
+      } else {
+        container.innerHTML = '<div class="empty">No collected posts available yet. Run <code>live.py</code> to populate <code>live.db</code>.</div>';
+      }
       return;
     }
-    container.innerHTML = `<div class="feed-grid">${filtered.map(p => {
+    const moreBtn = (feedFilter === 'all' && !q && filtered.length > 30)
+      ? `<div class="feed-more"><button class="ctrl-btn" type="button" id="toggleFeedMore">${showAllFeed ? 'Show latest 30' : `Show all ${filtered.length} posts`}</button></div>`
+      : '';
+    container.innerHTML = `<div class="feed-grid">${shown.map(p => {
       const sCls = p.sentiment_label === 'positive' ? 'pos' : p.sentiment_label === 'negative' ? 'neg' : 'neu';
       const sTxt = p.sentiment != null ? `${p.sentiment > 0 ? '+' : ''}${Number(p.sentiment).toFixed(2)}` : 'unscored';
       const ts = String(p.created_at || '').replace('T', ' ').slice(0, 16);
+      const fullText = String(p.text || '');
+      const isLong = fullText.length > 280;
+      const matchDeep = Boolean(q && isLong && norm(fullText.slice(280)).includes(q));
+      const isExpanded = expandedPosts.has(p.id) || matchDeep;
+      const displayText = (isLong && !isExpanded) ? fullText.slice(0, 280).trimEnd() + '…' : fullText;
+      const readMoreBtn = isLong && !matchDeep
+        ? `<button class="read-more" type="button" data-expand="${p.id}">${isExpanded ? 'Show less' : 'Read more'}</button>`
+        : '';
       return `<article class="feed-item">
-        <p>${esc(p.text)}</p>
+        <p>${esc(displayText)}${readMoreBtn}</p>
         <div class="feed-meta">
           <span class="tag ${sCls}">${esc(p.sentiment_label)} ${esc(sTxt)}</span>
           ${p.stance ? `<span class="tag neu">${esc(p.stance)}</span>` : ''}
@@ -935,7 +1000,22 @@ footer{margin-top:26px;color:var(--muted);font-size:12.5px;text-align:center;lin
           ${ts ? `<time datetime="${esc(p.created_at)}">· ${esc(ts)}</time>` : ''}
         </div>
       </article>`;
-    }).join('')}</div>`;
+    }).join('')}</div>${moreBtn}`;
+    container.querySelectorAll('.read-more').forEach(btn => {
+      btn.onclick = () => {
+        const pid = +btn.dataset.expand;
+        if (expandedPosts.has(pid)) expandedPosts.delete(pid);
+        else expandedPosts.add(pid);
+        renderFeed(live);
+      };
+    });
+    const btnMore = document.getElementById('toggleFeedMore');
+    if (btnMore) {
+      btnMore.onclick = () => {
+        showAllFeed = !showAllFeed;
+        renderFeed(live);
+      };
+    }
   }
 
   function renderAll() {
@@ -972,36 +1052,90 @@ footer{margin-top:26px;color:var(--muted);font-size:12.5px;text-align:center;lin
 
   function updateRefreshUI() {
     const btn = document.getElementById('toggleRefresh');
+    const rBtn = document.getElementById('refreshNow');
     const cd = document.getElementById('countdown');
+    const note = document.getElementById('refreshStatus');
     btn.textContent = `Auto-refresh: ${autoRefresh ? 'ON' : 'OFF'}`;
     btn.setAttribute('aria-pressed', String(autoRefresh));
-    cd.textContent = autoRefresh ? `Next: ${remaining}s` : 'Paused';
+    rBtn.disabled = isRefreshing;
+    rBtn.textContent = isRefreshing ? 'Reloading…' : 'Refresh Now';
+    cd.textContent = isRefreshing ? 'Loading…' : (autoRefresh ? `Next: ${remaining}s` : 'Paused');
+    if (fetchError) {
+      note.textContent = `${fetchError} (does not run Telegram collection)`;
+      note.className = 'refresh-note err';
+    } else if (lastReloadNote) {
+      note.textContent = `${lastReloadNote} · reloads saved data only (run live.py to fetch new Telegram posts)`;
+      note.className = 'refresh-note';
+    } else {
+      note.textContent = canFetchJson
+        ? 'Reloads latest live_data.json (run live.py to fetch new Telegram posts)'
+        : 'Reloads page from docs/live_data.js (run live.py to fetch new Telegram posts)';
+      note.className = 'refresh-note';
+    }
+  }
+
+  function reloadScriptFile() {
+    return new Promise((resolve, reject) => {
+      const prev = window.DATA;
+      const old = document.getElementById('liveDataScriptDynamic');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      const s = document.createElement('script');
+      s.id = 'liveDataScriptDynamic';
+      s.src = `live_data.js?t=${Date.now()}`;
+      s.charset = 'utf-8';
+      s.onload = () => {
+        if (window.DATA && typeof window.DATA === 'object') {
+          resolve(window.DATA);
+        } else {
+          window.DATA = prev;
+          reject(new Error('live_data.js loaded without valid window.DATA'));
+        }
+      };
+      s.onerror = () => {
+        window.DATA = prev;
+        reject(new Error('Could not load live_data.js'));
+      };
+      document.body.appendChild(s);
+    });
   }
 
   async function refreshData() {
+    if (isRefreshing) return;
     saveState();
-    if (!canFetchJson) {
-      location.reload();
-      return;
-    }
-    const cd = document.getElementById('countdown');
-    cd.textContent = 'Updating…';
+    isRefreshing = true;
+    updateRefreshUI();
     try {
-      const res = await fetch(`live_data.json?t=${Date.now()}`, { cache: 'no-store' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const next = await res.json();
-      if (!next || typeof next !== 'object') throw new Error('Invalid JSON format');
+      let next;
+      if (canFetchJson) {
+        const res = await fetch(`live_data.json?t=${Date.now()}`, {
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' },
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        next = await res.json();
+        if (!next || typeof next !== 'object') throw new Error('Invalid JSON format');
+      } else {
+        next = await reloadScriptFile();
+      }
       D = next;
       window.DATA = next;
       fetchError = null;
+      const now = new Date();
+      lastReloadNote = `Reloaded at ${now.toTimeString().slice(0, 8)} from ${canFetchJson ? 'live_data.json' : 'live_data.js'}`;
       remaining = (next.live && next.live.refresh_seconds) || REFRESH_SEC_DEFAULT;
       renderAll();
     } catch (err) {
-      fetchError = `Could not fetch live_data.json (${err.message})`;
+      fetchError = `Could not reload ${canFetchJson ? 'live_data.json' : 'live_data.js'} (${err.message})`;
       remaining = REFRESH_SEC_DEFAULT;
-      if (D) renderTop(getLiveSummary());
+      if (D) {
+        renderAll();
+      } else {
+        renderMissingData();
+      }
+    } finally {
+      isRefreshing = false;
+      updateRefreshUI();
     }
-    updateRefreshUI();
   }
 
   function startTimer() {
@@ -1038,9 +1172,23 @@ footer{margin-top:26px;color:var(--muted);font-size:12.5px;text-align:center;lin
       if (D) renderFeed(getLiveSummary());
     };
   });
-  document.getElementById('feedSearch').oninput = e => {
-    feedQuery = e.target.value;
+  const searchEl = document.getElementById('feedSearch');
+  searchEl.value = feedQuery;
+  const onSearchChange = () => {
+    feedQuery = searchEl.value;
+    if (!feedQuery.trim()) showAllFeed = false;
+    saveState();
     if (D) renderFeed(getLiveSummary());
+  };
+  searchEl.addEventListener('input', onSearchChange);
+  searchEl.addEventListener('search', onSearchChange);
+  document.getElementById('clearSearch').onclick = () => {
+    feedQuery = '';
+    searchEl.value = '';
+    showAllFeed = false;
+    saveState();
+    if (D) renderFeed(getLiveSummary());
+    searchEl.focus();
   };
   addEventListener('keydown', e => {
     if (e.key === 'Escape') {
