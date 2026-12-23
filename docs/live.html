@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SocialPulse AI · Narrative Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbf6f1; --card:#ffffff; --ink:#2d2a3e; --muted:#7a7790; --line:#eee7f3;
+  --lav:#e9e3fb; --mint:#dcf3ea; --peach:#fde5da; --sky:#dfeefb; --rose:#fbdfe9; --sun:#faf0cd;
+  --c0:#8f7be0; --c1:#4fbf9a; --c2:#ef8f6b; --c3:#5aa9e6; --c4:#e0709a; --c5:#d9b84a;
+  --pos:#3fae8a; --neg:#e0708a; --mid:#b9b4c9;
+  --shadow:0 10px 30px rgba(120,100,170,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.5}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(600px 400px at 8% -5%,#efe8ff 0,transparent 70%),
+ radial-gradient(700px 450px at 100% 0%,#ffe9df 0,transparent 70%),
+ radial-gradient(600px 500px at 50% 110%,#dff3ea 0,transparent 70%)}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;margin:0;font-weight:700;letter-spacing:-.01em}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 24px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,#b7a6f2,#f4a98b);display:grid;place-items:center;color:#fff;font-weight:700;font-size:20px;box-shadow:var(--shadow)}
+.brand h1{font-size:26px}.brand p{margin:0;color:var(--muted);font-size:13.5px}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.badge.warn{background:var(--sun);border-color:#efe2ab;color:#7a6a1c}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi{border-radius:22px;padding:18px 20px;box-shadow:var(--shadow)}
+.kpi b{display:block;font-family:"Fraunces",serif;font-size:32px;line-height:1.1}
+.kpi span{color:var(--muted);font-size:13px}
+.k0{background:var(--lav)}.k1{background:var(--mint)}.k2{background:var(--peach)}.k3{background:var(--sky)}
+.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:20px}
+.side h2{font-size:18px;margin-bottom:4px}.side .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.nar{display:block;width:100%;text-align:left;border:2px solid transparent;background:#faf8fd;border-radius:18px;padding:12px 14px;margin-bottom:10px;cursor:pointer;font:inherit;color:inherit;transition:.15s}
+.nar:hover{background:#f3eefc}.nar.on{background:var(--lav);border-color:#cfc3f7}
+.nar .t{font-weight:700;font-size:14.5px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.nar .m{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12.5px;margin-top:6px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.rising{background:#ffe1d3;color:#b4532a}.steady{background:#eceaf3;color:#6e6a85}.fading{background:#e1eefb;color:#3d6b96}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.main .head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-bottom:12px}
+.main{min-width:0}.main h2{font-size:26px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{padding:4px 11px;border-radius:999px;background:var(--lav);font-size:12.5px;font-weight:500}
+.insight{background:linear-gradient(135deg,#f0eafd,#ffeee5);border-radius:22px;padding:16px 18px;margin:14px 0 16px}
+.insight h3{font-size:15px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.insight p{margin:0;font-size:14.5px}
+.cite{border:0;background:#fff;color:#6a55c9;border-radius:8px;padding:0 6px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.cite:hover{background:#6a55c9;color:#fff}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+.tabs{display:flex;gap:6px;background:#f4f0fa;border-radius:999px;padding:5px;width:max-content;max-width:100%;overflow:auto;margin-bottom:14px}
+.tab{border:0;background:transparent;padding:8px 16px;border-radius:999px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(120,100,170,.18)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.box{background:#faf8fd;border-radius:20px;padding:14px 16px}
+.box h3{font-size:15px;margin-bottom:4px}
+.box .sub{color:var(--muted);font-size:12.5px;margin-bottom:6px}
+.chart{width:100%}
+.post{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;font-size:13.5px}
+.post small{color:var(--muted);display:block;margin-top:4px}
+.s{font-weight:700}.spos{color:var(--pos)}.sneg{color:var(--neg)}.sneu{color:var(--muted)}
+.flip{background:#fff;border-radius:16px;padding:12px 14px;border:1px dashed #d9cdf7}
+.sidecol{display:flex;flex-direction:column;gap:20px}
+.kw{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.kw b{font-weight:700}
+.tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--sun);color:#7a6a1c}
+.ctrl{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:13px;color:var(--muted)}
+.ctrl input[type=range]{flex:1;accent-color:#8f7be0}
+.btn{border:0;background:#8f7be0;color:#fff;border-radius:999px;padding:7px 16px;font:inherit;font-weight:700;cursor:pointer}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:6px 0 10px}
+.lane{display:grid;grid-template-columns:150px 1fr 80px;gap:12px;align-items:center;margin:10px 0;font-size:13.5px}
+.track{height:22px;background:#f1edf8;border-radius:999px;position:relative;overflow:hidden}
+.bar{position:absolute;top:0;bottom:0;border-radius:999px}
+.infl{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+#cy{height:440px;border-radius:20px;background:#faf8fd}
+#drawer{position:fixed;right:18px;bottom:18px;width:min(380px,calc(100vw - 36px));max-height:60vh;overflow:auto;background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(80,60,140,.28);padding:16px;display:none;z-index:10}
+#drawer button.x{float:right;border:0;background:#f1edf8;border-radius:50%;width:28px;height:28px;cursor:pointer}
+footer{margin-top:26px;color:var(--muted);font-size:12.5px;text-align:center}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">SP</div>
+      <div><h1>SocialPulse AI</h1><p>Narrative Flow · how feeling, audience and influence move together</p></div>
+    </div>
+    <div class="badges" id="badges"></div>
+  </header>
+  <div class="kpis" id="kpis"></div>
+  <div class="layout">
+    <aside class="sidecol">
+      <div class="card side">
+        <h2>Narratives</h2>
+        <div class="sub">Ranked by how fast they are rising against their own baseline</div>
+        <div id="list"></div>
+      </div>
+      <div class="card side">
+        <h2>Rising keywords</h2>
+        <div class="sub">Words and hashtags whose use is accelerating</div>
+        <div id="kw"></div>
+      </div>
+    </aside>
+    <section class="card main" id="main"></section>
+  </div>
+  <footer id="foot"></footer>
+</div>
+<div id="drawer"></div>
+
+<script src="vendor/echarts.min.js"></script>
+<script src="vendor/cytoscape.min.js"></script>
+<script src="live_data.js"></script>
+<script>
+const D = window.DATA;
+const COL = ['#8f7be0','#4fbf9a','#ef8f6b','#5aa9e6','#e0709a','#d9b84a'];
+const STC = {Anxiety:'#ef8f6b', Excitement:'#e5c45f', Support:'#4fbf9a', Opposition:'#e0708a', Sadness:'#5aa9e6', Neutral:'#cfc9de'};
+const segIdx = n => Math.max(0, D.segments.findIndex(s => s.name === n));
+const segCol = n => COL[segIdx(n) % COL.length];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const moodCol = v => v > .15 ? 'var(--pos)' : v < -.15 ? 'var(--neg)' : 'var(--mid)';
+const moodTxt = v => v > .15 ? 'positive' : v < -.15 ? 'negative' : 'mixed';
+const short = d => d.length > 10 ? d.slice(5) : d.slice(5);
+let sel = D.narratives[0] ? D.narratives[0].id : null, tab = 'timeline', charts = [], cy = null, playTimer = null;
+
+function sparkline(v, color) {
+  const w = 90, h = 26, m = Math.max(...v, 1);
+  const pts = v.map((x, i) => `${(i / Math.max(1, v.length - 1) * w).toFixed(1)},${(h - 2 - x / m * (h - 4)).toFixed(1)}`).join(' ');
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
+}
+
+function renderTop() {
+  const m = D.meta;
+  document.getElementById('badges').innerHTML =
+    (m.synthetic ? '<span class="badge warn">Synthetic sample data, not real</span>' : '') +
+    (m.live ? '<span class="badge" style="background:var(--mint)">● Live, refreshes every minute</span>' : '') +
+    (m.synthetic ? '' : `<span class="badge">${esc(m.dataset)}</span><span class="badge">${m.platforms.map(esc).join(' + ')}</span>`) +
+    `<span class="badge">Stored in ${esc(m.database)}</span><span class="badge">${m.start} to ${m.end}</span>`;
+  const k = D.kpis;
+  document.getElementById('kpis').innerHTML = [
+    ['k0', k.posts.toLocaleString(), 'posts analysed'], ['k1', k.users.toLocaleString(), 'accounts (hashed)'],
+    ['k2', k.narratives, 'narratives found'], ['k3', (k.mean_sent > 0 ? '+' : '') + k.mean_sent.toFixed(2), 'average mood (−1 to +1)']
+  ].map(([c, v, l]) => `<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+  document.getElementById('foot').innerHTML =
+    `Public data only · accounts are hashed · audience shown in aggregate, groups under ${m.min_group} hidden · ` +
+    `segments from ${esc(m.segments_from)} · sentiment: ${esc(m.models.sentiment)} · sarcasm: ${esc(m.models.sarcasm)} · updated ${esc(m.generated)}`;
+}
+
+function renderList() {
+  document.getElementById('list').innerHTML = D.narratives.map(n => `
+    <button class="nar ${n.id === sel ? 'on' : ''}" data-id="${n.id}">
+      <div class="t"><span>${esc(n.label)}</span><span class="pill ${n.trend}">${n.trend === 'rising' ? '↑' : n.trend === 'fading' ? '↓' : '→'} ${n.burst > 0 ? '+' : ''}${n.burst.toFixed(1)}σ</span></div>
+      <div class="m"><span><i class="dot" style="background:${moodCol(n.mean_sent)}"></i>${moodTxt(n.mean_sent)} · ${n.posts} posts</span>${sparkline(n.volume, COL[0])}</div>
+    </button>`).join('');
+  document.querySelectorAll('.nar').forEach(b => b.onclick = () => { sel = +b.dataset.id; renderList(); renderMain(); });
+}
+
+function renderKw() {
+  document.getElementById('kw').innerHTML = (D.keywords || []).map(k => `<div class="kw"><span><b>${esc(k.word)}</b> <span style="color:var(--muted);font-size:12px">${k.total} uses</span></span>
+    <span style="display:flex;gap:8px;align-items:center">${sparkline(k.series, COL[2])}<span class="pill rising">+${k.burst.toFixed(1)}σ</span></span></div>`).join('') || '<div class="empty">Not enough data</div>';
+}
+function citeHtml(text) {
+  return esc(text).replace(/\[#(\d+)\]/g, (_, id) => `<button class="cite" data-p="${id}">#${id}</button>`);
+}
+function openPost(id) {
+  const p = D.posts[id], d = document.getElementById('drawer');
+  if (!p) return;
+  d.style.display = 'block';
+  d.innerHTML = `<button class="x" onclick="this.parentNode.style.display='none'">×</button><h3 style="font-size:15px;margin-bottom:6px">Evidence post #${id}</h3>${postHtml(id)}`;
+}
+function postHtml(id) {
+  const p = D.posts[id]; if (!p) return '';
+  const c = p.s > .15 ? 'spos' : p.s < -.15 ? 'sneg' : 'sneu';
+  return `<div class="post">${esc(p.t)}<small>${esc(p.u)} · ${esc(p.seg)} · ${p.d} · <span class="s ${c}">${p.s > 0 ? '+' : ''}${p.s}</span> · ${esc(p.e)}${p.sarc ? ' · <b>sarcasm?</b>' : ''}${p.p ? ' · ' + esc(p.p) : ''}</small></div>`;
+}
+function disposeAll() { clearInterval(playTimer); charts.forEach(c => c.dispose()); charts = []; if (cy) { cy.destroy(); cy = null; } }
+function mk(id, opt) { const c = echarts.init(document.getElementById(id)); c.setOption(opt); charts.push(c); return c; }
+
+function renderMain() {
+  disposeAll();
+  const n = D.narratives.find(x => x.id === sel), el = document.getElementById('main');
+  if (!n) { el.innerHTML = '<div class="empty">No narratives found. Check your input data.</div>'; return; }
+  el.innerHTML = `
+    <div class="head"><div><h2>${esc(n.label)}</h2>
+      <div class="chips"><span class="chip">${n.posts} posts</span><span class="chip">mood: ${moodTxt(n.mean_sent)}</span>
+      <span class="chip">strongest feeling: ${esc((n.stance_counts.find(x => x.name !== 'Neutral') || n.stance_counts[0] || {name: 'n/a'}).name)}</span>
+      <span class="chip">sarcasm flagged: ${n.sarcasm_pct}% <span class="tag">low confidence</span></span>
+      <span class="chip">${Object.entries(n.platforms).map(([p, c]) => esc(p) + ' ' + c).join(' · ')}</span>
+      <span class="chip">first seen ${esc(n.seed.date)}</span></div></div>
+      <span class="pill ${n.trend}" style="font-size:14px;padding:6px 14px">${n.trend}</span></div>
+    <div class="insight"><h3>✨ Why is this trending?</h3><p>${citeHtml(n.insight.text)}</p>
+      <div class="note">Written from the posts it cites; click a number to read the post. ${n.insight.ok ? '' : 'Too little evidence to explain.'}</div></div>
+    <div class="tabs">${[['timeline', 'Mood timeline'], ['audience', 'Audience'], ['network', 'Network'], ['spread', 'Spread']]
+      .map(([k, l]) => `<button class="tab ${tab === k ? 'on' : ''}" data-t="${k}">${l}</button>`).join('')}</div>
+    <div id="view"></div>`;
+  el.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab = b.dataset.t; renderMain(); });
+  bindCites(el);
+  ({ timeline, audience, network, spread })[tab](n);
+}
+function bindCites(root) { root.querySelectorAll('.cite').forEach(b => b.onclick = () => openPost(b.dataset.p)); }
+
+function timeline(n) {
+  const v = document.getElementById('view');
+  const flip = n.flips[0];
+  v.innerHTML = `<div class="box"><h3>Mood by audience segment, with post volume</h3>
+    <div class="sub">Lines: average sentiment per segment (−1 negative, +1 positive). Bars: posts per ${D.meta.unit === 'D' ? 'day' : 'hour'}.</div>
+    <div id="c1" class="chart" style="height:340px"></div></div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="box"><h3>Feelings over time</h3><div class="sub">Anxiety, excitement, support, opposition (from emotion detection)</div><div id="c2" class="chart" style="height:260px"></div></div>
+      <div class="box"><h3>Mood flip</h3>${flip ? `<div class="flip"><b>${esc(flip.segment)}</b> turned <b>${flip.to}</b> (from ${flip.from}) around ${flip.date}.
+        <div class="sub" style="margin-top:6px">Posts around the change:</div>${flip.posts.map(postHtml).join('')}</div>`
+        : '<div class="sub">No segment changed sign in this narrative.</div>'}</div></div>`;
+  const series = [{ type: 'bar', name: 'Posts', data: n.volume, yAxisIndex: 0, itemStyle: { color: '#e9e3fb', borderRadius: [6, 6, 0, 0] }, barMaxWidth: 22, z: 1 }];
+  Object.keys(n.sent_seg).forEach(s => {
+    const ser = { type: 'line', name: s, data: n.sent_seg[s], yAxisIndex: 1, smooth: .3, connectNulls: false, showSymbol: true, symbolSize: 4, lineStyle: { width: 3, color: segCol(s) }, itemStyle: { color: segCol(s) }, z: 3 };
+    if (flip && flip.segment === s) {
+      ser.markPoint = { symbol: 'pin', symbolSize: 46, itemStyle: { color: segCol(s) }, label: { color: '#fff', fontSize: 10, formatter: 'flip' },
+        data: [{ coord: [flip.bucket, n.sent_seg[s][flip.bucket]] }] };
+    }
+    series.push(ser);
+  });
+  series[1] && (series[1].markLine = { silent: true, symbol: 'none', lineStyle: { color: '#c9c3d8', type: 'dashed' }, label: { show: false }, data: [{ yAxis: 0 }] });
+  mk('c1', {
+    tooltip: { trigger: 'axis', valueFormatter: x => x == null ? '–' : (+x).toFixed(2) }, legend: { top: 0, textStyle: { color: '#7a7790' } },
+    grid: { left: 44, right: 44, top: 40, bottom: 28 },
+    xAxis: { type: 'category', data: n.dates.map(short), axisLine: { lineStyle: { color: '#e4def0' } }, axisLabel: { color: '#7a7790' } },
+    yAxis: [{ type: 'value', name: 'posts', splitLine: { show: false }, axisLabel: { color: '#7a7790' } },
+      { type: 'value', name: 'mood', min: -1, max: 1, splitLine: { lineStyle: { color: '#f0ebf7' } }, axisLabel: { color: '#7a7790' } }],
+    series
+  });
+  mk('c2', {
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0, textStyle: { color: '#7a7790' }, itemWidth: 10, itemHeight: 10 },
+    grid: { left: 36, right: 10, top: 58, bottom: 24 },
+    xAxis: { type: 'category', data: n.dates.map(short), axisLabel: { color: '#7a7790' }, axisLine: { lineStyle: { color: '#e4def0' } } },
+    yAxis: { type: 'value', splitLine: { lineStyle: { color: '#f0ebf7' } }, axisLabel: { color: '#7a7790' } },
+    series: Object.keys(n.stance_series).map(k => ({ type: 'bar', name: k, stack: 'e', data: n.stance_series[k], itemStyle: { color: STC[k] }, barMaxWidth: 22 }))
+  });
+  bindCites(v);
+}
+
+function audience(n) {
+  const v = document.getElementById('view');
+  const dims = [['language', 'Language'], ['region', 'Region (from location text)'], ['age', 'Age group <span class="tag">experimental</span>'], ['interest', 'Interests (from keywords)'], ['profession', 'Professional background (bio and posts)']];
+  v.innerHTML = `<div class="grid3">${dims.map(([k, l], i) => `<div class="box"><h3>${l}</h3>
+    <div class="sub">${n.audience[k].n} of ${n.posts} posts with a signal${n.audience[k].hidden ? ' · ' + n.audience[k].hidden + ' in small groups hidden' : ''}</div>
+    <div id="a${i}" class="chart" style="height:240px"></div></div>`).join('')}</div>
+    <div class="note" style="margin-top:12px">Aggregate estimates from public text and profile signals, not individual profiles. Treat small samples with caution.
+      Age groups are a rough guess from keyword signals (student, office, family words) for posts that contain a signal; they are low confidence.</div>`;
+  dims.forEach(([k], i) => {
+    const rows = n.audience[k].rows.slice().reverse();
+    if (!rows.length) { document.getElementById('a' + i).innerHTML = '<div class="empty">Not enough data</div>'; return; }
+    mk('a' + i, { grid: { left: 110, right: 40, top: 4, bottom: 4 }, tooltip: { formatter: p => `${p.name}: ${p.data.n} posts` },
+      xAxis: { type: 'value', show: false, max: 1 }, yAxis: { type: 'category', data: rows.map(r => r.name), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#2d2a3e', width: 100, overflow: 'truncate' } },
+      series: [{ type: 'bar', barWidth: 16, data: rows.map((r, j) => ({ value: r.share, n: r.n, itemStyle: { color: COL[i % COL.length], borderRadius: 8 } })), label: { show: true, position: 'right', color: '#7a7790', formatter: p => Math.round(p.value * 100) + '%' } }] });
+  });
+}
+
+function network(n) {
+  const v = document.getElementById('view');
+  const segs = [...new Set(n.graph.nodes.map(x => x.segment))];
+  v.innerHTML = `<div class="grid2" style="grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr)"><div><div class="legend">${segs.map(s => `<span><i class="dot" style="background:${segCol(s)}"></i>${esc(s)}</span>`).join('')}<span>bigger circle = more influence</span></div>
+    <div id="cy"></div>
+    <div class="ctrl"><button class="btn" id="play">▶ Play spread</button><input type="range" id="slider" min="${Math.min(...n.graph.nodes.map(x => x.first), n.dates.length - 1)}" max="${n.dates.length - 1}" value="${n.dates.length - 1}"><span id="sday">${n.dates[n.dates.length - 1].slice(5)}</span></div></div>
+    <div class="box"><h3>Key opinion leaders</h3><div class="sub">Ranked by PageRank on replies and mentions</div>
+    ${n.influencers.map(i => `<div class="infl"><span><i class="dot" style="background:${segCol(i.segment)}"></i>${esc(i.user)}</span><span style="color:var(--muted)">${esc(i.segment)} · ${i.posts} posts</span></div>`).join('')}
+    <div class="note">Hashed IDs. Run the pipeline with --show-handles for real public handles.</div></div></div>`;
+  if (!n.graph.nodes.length) { document.getElementById('cy').innerHTML = '<div class="empty">Not enough interactions to draw a graph.</div>'; return; }
+  const max = Math.max(...n.graph.nodes.map(x => x.score)), top = new Set(n.graph.nodes.slice(0, 8).map(x => x.id));
+  cy = cytoscape({
+    container: document.getElementById('cy'), minZoom: .4, maxZoom: 2.5,
+    elements: [...n.graph.nodes.map(x => ({ data: { id: x.id, label: top.has(x.id) ? x.label : '', score: x.score, first: x.first, color: segCol(x.segment) } })),
+      ...n.graph.edges.map(e => ({ data: { source: e.s, target: e.t, w: e.w } }))],
+    style: [
+      { selector: 'node', style: { 'background-color': 'data(color)', width: `mapData(score, 0, ${max}, 12, 54)`, height: `mapData(score, 0, ${max}, 12, 54)`, label: 'data(label)', 'font-size': 10, color: '#2d2a3e', 'text-valign': 'bottom', 'text-margin-y': 3, 'border-width': 2, 'border-color': '#fff' } },
+      { selector: 'edge', style: { width: 'mapData(w, 1, 8, 1, 3)', 'line-color': '#cfc7e2', opacity: .6, 'curve-style': 'bezier', 'target-arrow-shape': 'triangle', 'target-arrow-color': '#cfc7e2', 'arrow-scale': .7 } },
+      { selector: 'node:selected', style: { 'border-color': '#2d2a3e', 'border-width': 3 } }],
+    layout: { name: 'cose', animate: false, nodeRepulsion: () => 9000, idealEdgeLength: () => 70, numIter: 1500, randomize: true }
+  });
+  const sl = document.getElementById('slider'), lab = document.getElementById('sday');
+  const apply = v => { cy.nodes().forEach(x => x.style('display', x.data('first') <= v ? 'element' : 'none')); lab.textContent = n.dates[v].slice(5); };
+  sl.oninput = () => apply(+sl.value);
+  document.getElementById('play').onclick = () => {
+    clearInterval(playTimer); let v = +sl.min; sl.value = v; apply(v);
+    playTimer = setInterval(() => { if (!cy) return clearInterval(playTimer); v++; sl.value = v; apply(v); if (v >= n.dates.length - 1) clearInterval(playTimer); }, 450);
+  };
+}
+
+function spread(n) {
+  const v = document.getElementById('view'), T = n.dates.length - 1 || 1;
+  v.innerHTML = `<div class="box"><h3>How it travelled between segments</h3>
+    <div class="sub">First post of this narrative in each segment. Seed: <b>${esc(n.seed.user)}</b> in ${esc(n.seed.segment)} on ${esc(n.seed.date)} <button class="cite" data-p="${n.seed.post}">#${n.seed.post}</button></div>
+    ${n.spread.map(s => `<div class="lane"><span><i class="dot" style="background:${segCol(s.segment)}"></i>${esc(s.segment)}</span>
+      <div class="track"><div class="bar" style="left:${(s.bucket / T * 100).toFixed(1)}%;right:0;background:${segCol(s.segment)};opacity:.85"></div></div>
+      <span style="color:var(--muted);font-size:12.5px">from ${s.first_seen.slice(5)}</span></div>`).join('')}
+    <div class="legend" style="margin-top:12px"><span>${n.dates[0].slice(5)}</span><span style="flex:1"></span><span>${n.dates[n.dates.length - 1].slice(5)}</span></div></div>
+    <div class="grid2" style="margin-top:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div class="box"><h3>Who talks to whom</h3><div class="sub">Replies and mentions between groups (rows send, columns receive)</div><div id="f1" class="chart" style="height:250px"></div></div>
+      <div class="box"><h3>Cross-group share over time</h3><div class="sub">Share of interactions that cross from one group to another</div><div id="f2" class="chart" style="height:250px"></div></div></div>
+    <div class="box" style="margin-top:16px"><h3>Sample posts</h3>${n.samples.map(postHtml).join('')}</div>`;
+  bindCites(v);
+  const F = n.flow, mx = Math.max(1, ...F.matrix.flat());
+  if (F.total < 3) { ['f1', 'f2'].forEach(i => document.getElementById(i).innerHTML = '<div class="empty">Not enough interactions</div>'); }
+  else {
+    mk('f1', { tooltip: { formatter: p => `${F.segments[p.value[1]]} → ${F.segments[p.value[0]]}: ${p.value[2]}` },
+      grid: { left: 70, right: 10, top: 6, bottom: 28 },
+      xAxis: { type: 'category', data: F.segments, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#2d2a3e' } },
+      yAxis: { type: 'category', data: F.segments, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#2d2a3e' } },
+      visualMap: { min: 0, max: mx, show: false, inRange: { color: ['#f6f3fc', '#8f7be0'] } },
+      series: [{ type: 'heatmap', data: F.matrix.flatMap((row, y) => row.map((v, x) => [x, y, v])), label: { show: true, color: '#2d2a3e' }, itemStyle: { borderColor: '#fff', borderWidth: 3, borderRadius: 8 } }] });
+    mk('f2', { tooltip: { trigger: 'axis', valueFormatter: x => x == null ? '–' : Math.round(x * 100) + '%' }, grid: { left: 40, right: 12, top: 10, bottom: 24 },
+      xAxis: { type: 'category', data: n.dates.map(short), axisLabel: { color: '#7a7790' }, axisLine: { lineStyle: { color: '#e4def0' } } },
+      yAxis: { type: 'value', min: 0, max: 1, axisLabel: { color: '#7a7790', formatter: x => Math.round(x * 100) + '%' }, splitLine: { lineStyle: { color: '#f0ebf7' } } },
+      series: [{ type: 'line', data: F.cross, connectNulls: true, smooth: .3, showSymbol: false, lineStyle: { width: 3, color: COL[2] }, areaStyle: { color: 'rgba(239,143,107,.15)' } }] });
+  }
+}
+
+addEventListener('resize', () => charts.forEach(c => c.resize()));
+if (!D) { document.getElementById('main').innerHTML = '<div class="empty">data.js not found. Run pipeline.py first.</div>'; }
+else { renderTop(); renderList(); renderKw(); renderMain(); if (D.meta.live) setInterval(() => location.reload(), 60000); }
+</script>
+</body>
+</html>

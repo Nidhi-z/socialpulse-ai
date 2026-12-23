@@ -1,0 +1,13 @@
+.env
+*.session
+*.session-journal
+__pycache__/
+.venv/
+node_modules/
+socialpulse.db
+data/telegram.csv
+data/labelled.csv
+data/x_dataset*.csv
+data/x/
+live.db
+colab-upload*
