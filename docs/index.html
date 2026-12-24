@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,6 +29,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;fl
 .brand h1{font-size:26px}.brand p{margin:0;color:var(--muted);font-size:13.5px}
 .badges{display:flex;gap:8px;flex-wrap:wrap}
 .badge{padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+
+/* Added: Telegram Dashboard link styling */
+.nav-link{padding:10px 18px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.nav-link:hover{background:var(--lav)}
+
 .badge.warn{background:var(--sun);border-color:#efe2ab;color:#7a6a1c}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
 .kpi{border-radius:22px;padding:18px 20px;box-shadow:var(--shadow)}
@@ -143,7 +149,8 @@ function renderTop() {
     (m.synthetic ? '<span class="badge warn">Synthetic sample data, not real</span>' : '') +
     (m.live ? '<span class="badge" style="background:var(--mint)">● Live, refreshes every minute</span>' : '') +
     (m.synthetic ? '' : `<span class="badge">${esc(m.dataset)}</span><span class="badge">${m.platforms.map(esc).join(' + ')}</span>`) +
-    `<span class="badge">Stored in ${esc(m.database)}</span><span class="badge">${m.start} to ${m.end}</span>`;
+    `<span class="badge">Stored in ${esc(m.database)}</span><span class="badge">${m.start} to ${m.end}</span>
+    <a href="live.html" class="nav-link">Telegram Dashboard</a>`;
   const k = D.kpis;
   document.getElementById('kpis').innerHTML = [
     ['k0', k.posts.toLocaleString(), 'posts analysed'], ['k1', k.users.toLocaleString(), 'accounts (hashed)'],
@@ -248,9 +255,9 @@ function timeline(n) {
 
 function audience(n) {
   const v = document.getElementById('view');
-  const dims = [['language', 'Language'], ['region', 'Region (location or places mentioned)'], ['age', 'Age group <span class="tag">experimental</span>'], ['interest', 'Interests (from keywords)'], ['profession', 'Professional background (bio and posts)']];
+  const dims = [['language', 'Language'], ['region', 'Region (from location text)'], ['age', 'Age group <span class="tag">experimental</span>'], ['interest', 'Interests (from keywords)'], ['profession', 'Professional background (bio and posts)']];
   v.innerHTML = `<div class="grid3">${dims.map(([k, l], i) => `<div class="box"><h3>${l}</h3>
-    <div class="sub">${n.audience[k].n} of ${n.posts} posts with a signal${n.audience[k].n < 30 ? ' · small sample' : ''}${n.audience[k].hidden ? ' · ' + n.audience[k].hidden + ' in small groups hidden' : ''}</div>
+    <div class="sub">${n.audience[k].n} of ${n.posts} posts with a signal${n.audience[k].hidden ? ' · ' + n.audience[k].hidden + ' in small groups hidden' : ''}</div>
     <div id="a${i}" class="chart" style="height:240px"></div></div>`).join('')}</div>
     <div class="note" style="margin-top:12px">Aggregate estimates from public text and profile signals, not individual profiles. Treat small samples with caution.
       Age groups are a rough guess from keyword signals (student, office, family words) for posts that contain a signal; they are low confidence.</div>`;
