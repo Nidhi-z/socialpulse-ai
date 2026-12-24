@@ -248,9 +248,9 @@ function timeline(n) {
 
 function audience(n) {
   const v = document.getElementById('view');
-  const dims = [['language', 'Language'], ['region', 'Region (from location text)'], ['age', 'Age group <span class="tag">experimental</span>'], ['interest', 'Interests (from keywords)'], ['profession', 'Professional background (bio and posts)']];
+  const dims = [['language', 'Language'], ['region', 'Region (location or places mentioned)'], ['age', 'Age group <span class="tag">experimental</span>'], ['interest', 'Interests (from keywords)'], ['profession', 'Professional background (bio and posts)']];
   v.innerHTML = `<div class="grid3">${dims.map(([k, l], i) => `<div class="box"><h3>${l}</h3>
-    <div class="sub">${n.audience[k].n} of ${n.posts} posts with a signal${n.audience[k].hidden ? ' · ' + n.audience[k].hidden + ' in small groups hidden' : ''}</div>
+    <div class="sub">${n.audience[k].n} of ${n.posts} posts with a signal${n.audience[k].n < 30 ? ' · small sample' : ''}${n.audience[k].hidden ? ' · ' + n.audience[k].hidden + ' in small groups hidden' : ''}</div>
     <div id="a${i}" class="chart" style="height:240px"></div></div>`).join('')}</div>
     <div class="note" style="margin-top:12px">Aggregate estimates from public text and profile signals, not individual profiles. Treat small samples with caution.
       Age groups are a rough guess from keyword signals (student, office, family words) for posts that contain a signal; they are low confidence.</div>`;

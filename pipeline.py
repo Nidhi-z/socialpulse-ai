@@ -70,7 +70,28 @@ REGIONS = {
     "bengaluru": "Karnataka", "bangalore": "Karnataka", "karnataka": "Karnataka",
     "hyderabad": "Telangana", "telangana": "Telangana", "chennai": "Tamil Nadu", "tamil": "Tamil Nadu",
     "kolkata": "West Bengal", "jaipur": "Rajasthan", "lucknow": "Uttar Pradesh", "bhopal": "Madhya Pradesh",
+    "rajasthan": "Rajasthan", "himachal": "Himachal Pradesh", "shimla": "Himachal Pradesh", "punjab": "Punjab",
+    "kerala": "Kerala", "wayanad": "Kerala", "bihar": "Bihar", "patna": "Bihar", "assam": "Assam", "odisha": "Odisha",
+    "bengal": "West Bengal", "kashmir": "Jammu & Kashmir", "haryana": "Haryana", "uttarakhand": "Uttarakhand",
+    "jharkhand": "Jharkhand", "chhattisgarh": "Chhattisgarh", "goa": "Goa", "tripura": "Tripura",
+    "varanasi": "Uttar Pradesh", "amethi": "Uttar Pradesh",
 }
+REGIONS_DEV = {"गुजरात": "Gujarat", "दिल्ली": "Delhi NCR", "हिमाचल": "Himachal Pradesh", "राजस्थान": "Rajasthan",
+               "महाराष्ट्र": "Maharashtra", "कर्नाटक": "Karnataka", "बिहार": "Bihar", "पंजाब": "Punjab", "केरल": "Kerala",
+               "उत्तर प्रदेश": "Uttar Pradesh", "मध्य प्रदेश": "Madhya Pradesh"}
+
+
+def find_region(*texts):
+    """Region from the location text first, then from places mentioned in the post. Aggregate use only."""
+    for t in texts:
+        t = str(t or "")
+        for w in words(t):
+            if w in REGIONS:
+                return REGIONS[w]
+        for k, v in REGIONS_DEV.items():
+            if k in t:
+                return v
+    return ""
 INTERESTS = {
     "Technology": "ai code app software wifi internet tech laptop python network".split(),
     "Education & careers": "exam college semester paper class placement resume interview campus".split(),
@@ -449,7 +470,7 @@ def run(args):
             stance_series[st][bidx[b]] = int(len(g))
         stance_counts = [{"name": st, "count": int(c)} for st, c in sub["stance"].value_counts().items()]
         # audience (aggregate only; small groups hidden)
-        reg = [next((REGIONS[w] for w in words(l) if w in REGIONS), "") for l in sub["location"]]
+        reg = [find_region(l, t) for l, t in zip(sub["location"], sub["text"])]
         interest = []
         for t in sub["clean"]:
             w = set(words(t))
