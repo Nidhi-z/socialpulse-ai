@@ -14,10 +14,12 @@ import argparse
 import asyncio
 import csv
 import os
+from dotenv import load_dotenv
+
 
 from telethon import TelegramClient
 from telethon.errors import FloodWaitError
-
+load_dotenv()
 
 async def main(a):
     client = TelegramClient("tg_session", int(os.environ["TG_API_ID"]), os.environ["TG_API_HASH"])
@@ -29,18 +31,10 @@ async def main(a):
             async for m in client.iter_messages(ent, limit=a.limit):
                 if not m.text:
                     continue
+               
+                
                 rows.append([m.text, m.date.isoformat(), ch, "", "telegram", ""])
-                if a.comments and m.replies and m.replies.replies:
-                    try:
-                        async for c in client.iter_messages(ent, reply_to=m.id, limit=a.comment_limit):
-                            if c.text and c.sender_id:
-                                rows.append([c.text, c.date.isoformat(), f"tg{c.sender_id}", ch, "telegram", ""])
-                    except FloodWaitError as e:
-                        print(f"  rate limited, sleeping {e.seconds}s")
-                        await asyncio.sleep(e.seconds + 1)
-                    except Exception as e:  # comments not available on this post
-                        print("  skipped comments:", type(e).__name__)
-                    await asyncio.sleep(0.5)
+                
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     with open(a.out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
@@ -53,7 +47,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--channels", nargs="+", required=True, help="public channel usernames, without @")
     ap.add_argument("--limit", type=int, default=300, help="posts per channel")
-    ap.add_argument("--comments", action="store_true", default=True)
-    ap.add_argument("--comment-limit", type=int, default=50)
+    
     ap.add_argument("--out", default="data/telegram.csv")
     asyncio.run(main(ap.parse_args()))
