@@ -19,6 +19,7 @@ import json
 import math
 import re
 import sqlite3
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -40,29 +41,62 @@ STANCE = {"fear": "Anxiety", "joy": "Excitement", "surprise": "Excitement", "adm
 STANCE_ORDER = ["Anxiety", "Excitement", "Support", "Opposition", "Sadness", "Neutral"]
 
 # ---------------------------------------------------------------- small lexicons
-POS_W = set("""good great love loved amazing awesome happy thanks thank best win excited support helpful nice
+def _nfc_set(items):
+    return {unicodedata.normalize("NFC", s) for s in items}
+
+
+# Token regex preserves full Devanagari words (base letters + matras/virama/nukta) while excluding danda (।/॥) and digits (०-९).
+# Bare numeric years (e.g. 2026, 2027) are excluded from TF-IDF labels so topical words surface instead.
+WORD_RE = re.compile(r"[\u0900-\u0963\u0971-\u097F]+|[a-z]+")
+TFIDF_TOKEN_RE = r"(?u)(?:[\u0900-\u0963\u0971-\u097F]{2,}|[a-zA-Z][a-zA-Z0-9]+)"
+HASHTAG_RE = re.compile(r"#([\u0900-\u0963\u0971-\u097Fa-zA-Z0-9_]+)")
+NEGATORS = _nfc_set("""not no never nahi nhi mat नहीं न मत बिना""".split())
+
+POS_W = _nfc_set("""good great love loved amazing awesome happy thanks thank best win excited support helpful nice
 wonderful brilliant fantastic proud glad enjoy enjoyed super bahut accha acha badiya mast shandar zabardast khush
-dhanyavad shukriya maja""".split())
-NEG_W = set("""bad terrible hate hated worst angry sad awful horrible unfair worried scared annoying disappointed
+dhanyavad shukriya maja
+अच्छा अच्छे अच्छी बेहतरीन शानदार जबरदस्त खुश ख़ुश खुशी ख़ुशी बधाई शुभ सफलता सफल जीत समर्थन सहयोग
+लाभ फायदा फ़ायदा मुनाफा राहत सम्मान गौरव प्रशंसा बढ़िया उत्तम प्यारा प्यार पसंद धन्यवाद शुक्रिया आभार
+मजबूत प्रगति विकास मुबारक स्वागत उम्मीद आशा""".split())
+NEG_W = _nfc_set("""bad terrible hate hated worst angry sad awful horrible unfair worried scared annoying disappointed
 disappointing useless broken fail failed failure problem bura bakwas dukh gussa pareshan darr dar bekar ganda
-afraid anxious delay delayed outage""".split())
+afraid anxious delay delayed outage
+बुरा बुरे बुरी खराब ख़राब घटिया बेकार गुस्सा नाराज नाराज़ दुख दुःख दुखी दर्द चिंता चिंतित डर डरना भय खौफ ख़ौफ़
+खतरनाक ख़तरनाक खतरा ख़तरा हमला मौत हत्या हादसा दुर्घटना नुकसान नुक़सान हानि घाटा संकट समस्या विवाद विरोध
+बहिष्कार आरोप भ्रष्टाचार धोखा घोटाला अपराध गिरफ्तार गिरफ्तारी जेल हमलावर जानलेवा लहूलुहान तनाव
+हड़कंप आपातकाल बाढ़ भूकंप तबाही तांडव आगजनी लूट लापता घायल पीड़ित बर्बाद फेल असफल गिरावट मंदी महंगाई
+महँगाई बेरोजगारी बेरोज़गारी""".split())
 EMO_W = {
-    "anger": "angry hate hated furious unfair worst bakwas gussa".split(),
-    "fear": "scared worried afraid anxious darr dar pareshan nervous".split(),
-    "sadness": "sad dukh disappointed disappointing cry".split(),
-    "disgust": "ganda disgusting horrible awful".split(),
-    "disapproval": "terrible useless bad bekar against oppose boycott protest".split(),
-    "surprise": "wow shocked suddenly unexpected".split(),
-    "admiration": "brilliant proud respect best shandar support agree helpful thanks".split(),
-    "joy": "happy great amazing awesome excited badiya mast khush yay hyped finally".split(),
-    "love": "love loved lovely pyaar".split(),
+    k: list(_nfc_set(v)) for k, v in {
+        "anger": "angry hate hated furious unfair worst bakwas gussa गुस्सा नाराज नाराज़ हमला हिंसा आक्रोश".split(),
+        "fear": "scared worried afraid anxious darr dar pareshan nervous डर भय खौफ ख़ौफ़ चिंता चिंतित खतरनाक ख़तरनाक खतरा ख़तरा हड़कंप संकट तबाही तांडव लापता".split(),
+        "sadness": "sad dukh disappointed disappointing cry दुख दुःख दुखी मौत हत्या हादसा दुर्घटना पीड़ित घायल दर्द शोक निधन".split(),
+        "disgust": "ganda disgusting horrible awful घटिया बेकार भ्रष्टाचार घोटाला गंदा अपराध धोखा".split(),
+        "disapproval": "terrible useless bad bekar against oppose boycott protest खराब ख़राब विरोध बहिष्कार आरोप गलत ग़लत".split(),
+        "surprise": "wow shocked suddenly unexpected हैरान चौंका अचानक अनोखा".split(),
+        "admiration": "brilliant proud respect best shandar support agree helpful thanks शानदार बेहतरीन उत्तम सम्मान गौरव प्रशंसा धन्यवाद आभार शुक्रिया समर्थन सहयोग".split(),
+        "joy": "happy great amazing awesome excited badiya mast khush yay hyped finally खुश ख़ुश खुशी ख़ुशी बधाई शुभ सफलता सफल जीत मुबारक स्वागत बढ़िया".split(),
+        "love": "love loved lovely pyaar प्यार प्यारा प्रेम स्नेह पसंद".split(),
+    }.items()
 }
 SARC_RE = re.compile(r"(/s\b|🙄|😒|🤡|😏|yeah right|oh great|sure,? because|thanks a lot|waah|wah wah|"
                      r"kya baat hai|very helpful|great job|nice going|as if|clap clap)", re.I)
-HI_MARK = set("""hai hain nahi nhi kya kab kaise bahut bohot accha acha yaar bhai kar karo kiya raha rahi mat abhi toh
+HI_MARK = _nfc_set("""hai hain nahi nhi kya kab kaise bahut bohot accha acha yaar bhai kar karo kiya raha rahi mat abhi toh
 kuch sab log hoga hogi tha thi mera meri aap hum tum yeh woh aaya aayi""".split())
-HI_STOP = set("""hai hain nahi nhi kya kab kaise bahut bohot yaar bhai kar karo kiya raha rahi mat abhi toh kuch sab log
-hoga hogi tha thi mera meri aap hum tum yeh woh ka ki ke ko se me mein par aur bhi ho""".split())
+HI_STOP = _nfc_set("""hai hain nahi nhi kya kab kaise bahut bohot yaar bhai kar karo kiya raha rahi mat abhi toh kuch sab log
+hoga hogi tha thi mera meri aap hum tum yeh woh ka ki ke ko se me mein par aur bhi ho aaj kal ab
+का के की को में से पर ने तक और या तथा एवं भी ही तो कि जो जब तब अगर लेकिन मगर बल्कि फिर
+साथ बाद पहले बिना ऊपर नीचे बीच अंदर बाहर लिए द्वारा प्रति पास लेकर आगे पीछे भर
+है हैं था थी थे हो होगा होगी होंगे हुआ हुई हुए कर करें करो रहा रही रहे गया गई गए दिया दिए दी किया किए करना करने
+होता होती होते कहा बताया बोला बोले कहती कहते बताई बताए सकता सकती सकते रहेगा रहेगी रहेंगे
+जाता जाती जाते आता आती आते आएंगे जाएंगे होने जाने आने देने लेने पाए पाएंगे पाया पायी
+लगा लगे लगी बना बने बनी रखा रखी रखे रखें शुरू मचा मिला मिले मिली पड़ पड़ा पड़ी पड़ने पड़ेगा पड़ेंगे पड़ते
+यह वह ये वे इस उस इन उन अपने अपना अपनी हम आप तुम मैं मेरा मेरी मेरे हमारा हमारी हमारे आपका आपकी आपके
+एक कुछ सब सभी बहुत अधिक हर कई अन्य वहीं वही कुल लगभग करीब ज्यादा ज़्यादा कम
+क्या कब कैसे क्यों कौन किसे किसने किसके कहाँ कहां यहाँ यहां वहाँ वहां अब आज कल कभी नहीं मत ना सिर्फ केवल
+जिस जिसे जिसके जिसने जिन जिनके कहीं वहीं यहीं जैसा जैसी जैसे अभी तभी हूं हूँ व
+बजे सुबह दोपहर शाम रात समय दिन साल महीना महीने वाला वाले वाली बड़ा बड़े बड़ी नया नए नई
+जानें पढ़ें देखें देखिए क्लिक लिंक खबर ख़बर खबरें न्यूज न्यूज़ ताजा ताज़ा विशेष read more""".split())
 REGIONS = {
     "vadodara": "Gujarat", "baroda": "Gujarat", "ahmedabad": "Gujarat", "surat": "Gujarat", "rajkot": "Gujarat",
     "gujarat": "Gujarat", "mumbai": "Maharashtra", "pune": "Maharashtra", "maharashtra": "Maharashtra",
@@ -117,13 +151,22 @@ AGE_SIGNALS = {   # EXPERIMENTAL keyword signals, low confidence
 
 
 def clean_text(t):
-    t = re.sub(r"https?://\S+", " ", str(t))
-    t = re.sub(r"@\w+", " ", t).replace("#", " ")
+    t = unicodedata.normalize("NFC", str(t))
+    t = re.sub(r"\[([^\]]+)\]\(https?://[^)]+\)", r"\1", t)
+    t = re.sub(r"https?://\S+", " ", t)
+    t = re.sub(r"@[\w\u0900-\u0963\u0971-\u097F]+", " ", t).replace("#", " ")
+    t = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", t)
+    t = re.sub(r"[*_`~]+", "", t)
     return re.sub(r"\s+", " ", t).strip()
 
 
 def words(t):
-    return re.findall(r"[a-z]+", str(t).lower())
+    return WORD_RE.findall(unicodedata.normalize("NFC", str(t)).lower())
+
+
+def _is_negated(toks, idx):
+    """True when a negation word sits immediately before or after a sentiment token."""
+    return (idx > 0 and toks[idx - 1] in NEGATORS) or (idx + 1 < len(toks) and toks[idx + 1] in NEGATORS)
 
 
 # ---------------------------------------------------------------- scoring
@@ -147,7 +190,8 @@ def score_sentiment(texts, mode="hf", model=DEFAULT_SENT_MODEL):
         out = []
         for t in texts:
             w = words(t)
-            p, n = sum(x in POS_W for x in w), sum(x in NEG_W for x in w)
+            p = sum(1 for i, x in enumerate(w) if x in POS_W and not _is_negated(w, i))
+            n = sum(1 for i, x in enumerate(w) if x in NEG_W and not _is_negated(w, i))
             out.append((p - n) / max(1, p + n))
         return out
     from transformers import pipeline
@@ -196,11 +240,12 @@ def detect_sarcasm(raws, sents, model=None):
         return flags
     flags = []
     for raw, s in zip(raws, sents):
-        w = words(raw)
-        hit = SARC_RE.search(raw)
+        no_url = re.sub(r"https?://\S+", " ", str(raw))
+        w = words(no_url)
+        hit = SARC_RE.search(no_url)
         neg = any(x in NEG_W for x in w)
-        explicit = "/s" in raw or any(e in raw for e in "🙄😒🤡😏")
-        flags.append(1 if explicit or (hit and (neg or s < -0.1 or "?" in raw or "!" in raw)) else 0)
+        explicit = bool(re.search(r"(?:^|\s)/s\b", no_url, re.I)) or any(e in no_url for e in "🙄😒🤡😏")
+        flags.append(1 if explicit or (hit and (neg or s < -0.1 or "?" in no_url or "!" in no_url)) else 0)
     return flags
 
 
@@ -279,8 +324,9 @@ def trending_keywords(df, rng, bidx, top=10):
     series = collections.defaultdict(lambda: np.zeros(len(rng)))
     for text, b in zip(df["text"], df["bucket"]):
         i = bidx[b]
-        toks = set(w for w in words(clean_text(text)) if len(w) > 2 and w not in stop)
-        toks |= {"#" + h.lower() for h in re.findall(r"#(\w+)", text)}
+        norm_text = unicodedata.normalize("NFC", str(text))
+        toks = set(w for w in words(clean_text(norm_text)) if len(w) > 2 and w not in stop)
+        toks |= {"#" + h.lower() for h in HASHTAG_RE.findall(norm_text)}
         for t in toks:
             series[t][i] += 1
     out = []
@@ -300,7 +346,7 @@ def run(args):
     conn.executescript((HERE / "schema.sql").read_text(encoding="utf-8"))
     if args.input:
         mapping = dict(kv.split("=") for kv in args.map.split(",")) if args.map else {}
-        raw = pd.concat([pd.read_csv(p).rename(columns=mapping) for p in args.input], ignore_index=True)
+        raw = pd.concat([pd.read_csv(p, encoding="utf-8-sig").rename(columns=mapping) for p in args.input], ignore_index=True)
         for c in ["text", "created_at", "user"]:
             if c not in raw.columns:
                 raise SystemExit(f"Missing column '{c}'. Use --map to rename, e.g. --map \"text=tweet\". Found: {list(raw.columns)}")
@@ -347,8 +393,14 @@ def run(args):
 
     # 3. narratives
     print("[3/7] finding narratives ...")
-    stop = list(ENGLISH_STOP_WORDS | HI_STOP)
-    vec = TfidfVectorizer(max_features=5000, stop_words=stop, min_df=2, ngram_range=(1, 2))
+    stop = [unicodedata.normalize("NFC", s) for s in (ENGLISH_STOP_WORDS | HI_STOP)]
+    vec = TfidfVectorizer(
+        max_features=5000,
+        stop_words=stop,
+        min_df=2,
+        ngram_range=(1, 2),
+        token_pattern=TFIDF_TOKEN_RE,
+    )
     Xt = vec.fit_transform(df["clean"].str.lower())
     if args.embed:
         from sentence_transformers import SentenceTransformer

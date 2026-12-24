@@ -3,100 +3,218 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SocialPulse AI · Narrative Flow</title>
+<title>SocialPulse AI · Live Telegram Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#fbf6f1; --card:#ffffff; --ink:#2d2a3e; --muted:#7a7790; --line:#eee7f3;
+  --bg:#fbf6f1; --card:#ffffff; --ink:#2d2a3e; --muted:#6f6c85; --line:#eee7f3;
   --lav:#e9e3fb; --mint:#dcf3ea; --peach:#fde5da; --sky:#dfeefb; --rose:#fbdfe9; --sun:#faf0cd;
   --c0:#8f7be0; --c1:#4fbf9a; --c2:#ef8f6b; --c3:#5aa9e6; --c4:#e0709a; --c5:#d9b84a;
-  --pos:#3fae8a; --neg:#e0708a; --mid:#b9b4c9;
+  --pos:#2d9d78; --neg:#d45875; --mid:#8c87a3;
   --shadow:0 10px 30px rgba(120,100,170,.10);
 }
 *{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.5}
 body:before{content:"";position:fixed;inset:0;z-index:-1;background:
  radial-gradient(600px 400px at 8% -5%,#efe8ff 0,transparent 70%),
  radial-gradient(700px 450px at 100% 0%,#ffe9df 0,transparent 70%),
  radial-gradient(600px 500px at 50% 110%,#dff3ea 0,transparent 70%)}
 h1,h2,h3{font-family:"Fraunces",Georgia,serif;margin:0;font-weight:700;letter-spacing:-.01em}
-.wrap{max-width:1280px;margin:0 auto;padding:28px 24px 60px}
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+a{color:#5e49bd;text-decoration:none}
+a:hover{text-decoration:underline}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #8f7be0;outline-offset:2px}
+.wrap{max-width:1300px;margin:0 auto;padding:24px 20px 60px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .brand{display:flex;align-items:center;gap:14px}
-.logo{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,#b7a6f2,#f4a98b);display:grid;place-items:center;color:#fff;font-weight:700;font-size:20px;box-shadow:var(--shadow)}
-.brand h1{font-size:26px}.brand p{margin:0;color:var(--muted);font-size:13.5px}
-.badges{display:flex;gap:8px;flex-wrap:wrap}
-.badge{padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--muted)}
-.badge.warn{background:var(--sun);border-color:#efe2ab;color:#7a6a1c}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
-.kpi{border-radius:22px;padding:18px 20px;box-shadow:var(--shadow)}
-.kpi b{display:block;font-family:"Fraunces",serif;font-size:32px;line-height:1.1}
-.kpi span{color:var(--muted);font-size:13px}
-.k0{background:var(--lav)}.k1{background:var(--mint)}.k2{background:var(--peach)}.k3{background:var(--sky)}
-.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
-.card{background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:20px}
-.side h2{font-size:18px;margin-bottom:4px}.side .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.logo{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,#8f7be0,#4fbf9a);display:grid;place-items:center;color:#fff;font-weight:700;font-size:20px;box-shadow:var(--shadow);flex:0 0 auto}
+.brand h1{font-size:26px;line-height:1.15}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.head-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:100%}
+.badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.badge.warn{background:var(--sun);border-color:#ead99a;color:#6d5b10;font-weight:500}
+.badge.live-on{background:var(--mint);border-color:#bfe8d8;color:#1f6e54;font-weight:700}
+.badge.live-err{background:var(--rose);border-color:#f2bfd0;color:#922f4b;font-weight:700}
+.badge.live-wait{background:var(--sky);border-color:#c3ddf4;color:#275a8a;font-weight:700}
+.live-dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+.live-on .live-dot{animation:pulse 1.8s infinite ease-in-out}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+@media(prefers-reduced-motion:reduce){.live-on .live-dot{animation:none}}
+.controls-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.ctrl-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+.ctrl-btn:hover{background:#f5f1fc;border-color:#d8cdf4}
+.ctrl-btn:disabled{opacity:.65;cursor:wait}
+.ctrl-btn.primary{background:#8f7be0;border-color:#8f7be0;color:#fff}
+.ctrl-btn.primary:hover{background:#7b66d4}
+.countdown{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:86px;text-align:right}
+.refresh-note{font-size:11.5px;color:var(--muted);text-align:right;max-width:460px}
+.refresh-note.err{color:#922f4b;font-weight:700}
+.feed-more{margin-top:12px;display:flex;justify-content:center}
+.banner{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-radius:18px;padding:12px 16px;margin-bottom:16px;font-size:13.5px;border:1px solid transparent}
+.banner.sample{background:#fff8df;border-color:#efe0a5;color:#665410}
+.banner.error{background:#fdebf0;border-color:#f2c4d1;color:#8a2c47}
+.banner.info{background:#eaf4fd;border-color:#c6def6;color:#275684}
+.banner b{font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.kpi{border-radius:22px;padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+.kpi b{display:block;font-family:"Fraunces",Georgia,serif;font-size:29px;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi span{display:block;color:#4f4c64;font-size:13px;font-weight:500;margin-top:2px}
+.kpi small{display:block;color:var(--muted);font-size:11.5px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k0{background:var(--sky)}.k1{background:var(--lav)}.k2{background:var(--mint)}.k3{background:var(--peach)}.k4{background:var(--rose)}
+.card{background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:20px;min-width:0}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.section-head h2{font-size:21px}
+.section-head .sub{color:var(--muted);font-size:13px}
+.overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.box{background:#faf8fd;border-radius:20px;padding:14px 16px;min-width:0}
+.box h3{font-size:15.5px;margin-bottom:3px}
+.box .sub{color:var(--muted);font-size:12.5px;margin-bottom:8px}
+.chart{width:100%;min-width:0}
+.sent-bars{display:grid;gap:8px;margin-top:8px}
+.sent-row{display:grid;grid-template-columns:68px minmax(0,1fr) 74px;gap:8px;align-items:center;font-size:12.5px}
+.sent-track{height:9px;background:#ece7f6;border-radius:999px;overflow:hidden}
+.sent-fill{height:100%;border-radius:999px}
+.sent-val{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start;margin-top:20px}
+.side h2{font-size:18px;margin-bottom:4px}.side .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
 .nar{display:block;width:100%;text-align:left;border:2px solid transparent;background:#faf8fd;border-radius:18px;padding:12px 14px;margin-bottom:10px;cursor:pointer;font:inherit;color:inherit;transition:.15s}
 .nar:hover{background:#f3eefc}.nar.on{background:var(--lav);border-color:#cfc3f7}
 .nar .t{font-weight:700;font-size:14.5px;display:flex;justify-content:space-between;gap:8px;align-items:center}
-.nar .m{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12.5px;margin-top:6px}
-.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
-.rising{background:#ffe1d3;color:#b4532a}.steady{background:#eceaf3;color:#6e6a85}.fading{background:#e1eefb;color:#3d6b96}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.nar .m{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12.5px;margin-top:6px;gap:8px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.rising{background:#ffe1d3;color:#a5451d}.steady{background:#eceaf3;color:#5f5b76}.fading{background:#e1eefb;color:#2f5f8c}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;flex:0 0 auto}
 .main .head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-bottom:12px}
-.main{min-width:0}.main h2{font-size:26px}
+.main{min-width:0}.main h2{font-size:24px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .chip{padding:4px 11px;border-radius:999px;background:var(--lav);font-size:12.5px;font-weight:500}
 .insight{background:linear-gradient(135deg,#f0eafd,#ffeee5);border-radius:22px;padding:16px 18px;margin:14px 0 16px}
 .insight h3{font-size:15px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
 .insight p{margin:0;font-size:14.5px}
-.cite{border:0;background:#fff;color:#6a55c9;border-radius:8px;padding:0 6px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.cite:hover{background:#6a55c9;color:#fff}
+.cite{border:0;background:#fff;color:#5e49bd;border-radius:8px;padding:0 6px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.cite:hover{background:#5e49bd;color:#fff}
 .note{font-size:12px;color:var(--muted);margin-top:8px}
 .tabs{display:flex;gap:6px;background:#f4f0fa;border-radius:999px;padding:5px;width:max-content;max-width:100%;overflow:auto;margin-bottom:14px}
 .tab{border:0;background:transparent;padding:8px 16px;border-radius:999px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
 .tab.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(120,100,170,.18)}
 .grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.box{background:#faf8fd;border-radius:20px;padding:14px 16px}
-.box h3{font-size:15px;margin-bottom:4px}
-.box .sub{color:var(--muted);font-size:12.5px;margin-bottom:6px}
-.chart{width:100%}
-.post{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;font-size:13.5px}
-.post small{color:var(--muted);display:block;margin-top:4px}
-.s{font-weight:700}.spos{color:var(--pos)}.sneg{color:var(--neg)}.sneu{color:var(--muted)}
+.post{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-top:8px;font-size:13.5px}
+.post small{color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:12px}
+.s{font-weight:700}.spos{color:var(--pos)}.sneg{color:var(--neg)}.sneu{color:var(--mid)}
 .flip{background:#fff;border-radius:16px;padding:12px 14px;border:1px dashed #d9cdf7}
-.sidecol{display:flex;flex-direction:column;gap:20px}
-.kw{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
-.kw b{font-weight:700}
-.tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--sun);color:#7a6a1c}
+.sidecol{display:flex;flex-direction:column;gap:20px;min-width:0}
+.kw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.kw:last-child{border-bottom:0}
+.kw b{font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.tag{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--sun);color:#6d5b10}
+.tag.pos{background:var(--mint);color:#1d6d52}
+.tag.neg{background:var(--rose);color:#8f2e4a}
+.tag.neu{background:#efecf6;color:#5d5973}
+.tag.plat{background:var(--sky);color:#26598a}
 .ctrl{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:13px;color:var(--muted)}
 .ctrl input[type=range]{flex:1;accent-color:#8f7be0}
 .btn{border:0;background:#8f7be0;color:#fff;border-radius:999px;padding:7px 16px;font:inherit;font-weight:700;cursor:pointer}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:6px 0 10px}
-.lane{display:grid;grid-template-columns:150px 1fr 80px;gap:12px;align-items:center;margin:10px 0;font-size:13.5px}
+.lane{display:grid;grid-template-columns:140px minmax(0,1fr) 92px;gap:12px;align-items:center;margin:10px 0;font-size:13.5px}
 .track{height:22px;background:#f1edf8;border-radius:999px;position:relative;overflow:hidden}
 .bar{position:absolute;top:0;bottom:0;border-radius:999px}
-.infl{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
-#cy{height:440px;border-radius:20px;background:#faf8fd}
-#drawer{position:fixed;right:18px;bottom:18px;width:min(380px,calc(100vw - 36px));max-height:60vh;overflow:auto;background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(80,60,140,.28);padding:16px;display:none;z-index:10}
-#drawer button.x{float:right;border:0;background:#f1edf8;border-radius:50%;width:28px;height:28px;cursor:pointer}
-footer{margin-top:26px;color:var(--muted);font-size:12.5px;text-align:center}
-.empty{padding:40px;text-align:center;color:var(--muted)}
-@media(max-width:980px){.layout{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.grid3{grid-template-columns:1fr}}
+.infl{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+#cy{height:420px;border-radius:20px;background:#faf8fd}
+.feed-card{margin-top:20px}
+.feed-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.filter-pills{display:flex;gap:6px;flex-wrap:wrap}
+.fpill{border:1px solid var(--line);background:#faf8fd;color:var(--muted);border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.fpill.on{background:var(--lav);border-color:#cfc3f7;color:var(--ink)}
+.search-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.search-input{border:1px solid var(--line);background:#faf8fd;color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;min-width:220px}
+.search-clear{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:5px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;display:none}
+.search-clear:hover{background:#f5f1fc;color:var(--ink)}
+.read-more{border:0;background:transparent;color:#5e49bd;padding:0;margin-left:4px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.read-more:hover{text-decoration:underline}
+.feed-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.feed-item{background:#faf8fd;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0}
+.feed-item p{margin:0;font-size:13.5px;word-break:break-word}
+.feed-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+#drawer{position:fixed;right:18px;bottom:18px;width:min(390px,calc(100vw - 36px));max-height:65vh;overflow:auto;background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(80,60,140,.28);padding:16px;display:none;z-index:20}
+#drawer button.x{float:right;border:0;background:#f1edf8;border-radius:50%;width:30px;height:30px;font-size:18px;line-height:1;cursor:pointer;color:var(--ink)}
+footer{margin-top:26px;color:var(--muted);font-size:12.5px;text-align:center;line-height:1.6}
+.empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:13.5px}
+.empty code{background:#f2eef9;padding:2px 6px;border-radius:6px;color:var(--ink);font-size:12.5px}
+@media(max-width:1100px){
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .layout{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  .wrap{padding:16px 14px 48px}
+  .head-right,.badges,.controls-bar{align-items:flex-start;justify-content:flex-start}
+  .countdown{text-align:left;min-width:auto}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .overview-grid,.grid2,.grid3,.feed-grid{grid-template-columns:1fr}
+  .lane{grid-template-columns:105px minmax(0,1fr) 74px;gap:8px;font-size:12.5px}
+  .search-input{width:100%}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="brand">
-      <div class="logo">SP</div>
-      <div><h1>SocialPulse AI</h1><p>Narrative Flow · how feeling, audience and influence move together</p></div>
+      <div class="logo" aria-hidden="true">TG</div>
+      <div>
+        <h1>SocialPulse AI · Live</h1>
+        <p>Live Telegram processing, sentiment, mood trends &amp; narratives · <a href="index.html">Main X dashboard →</a></p>
+      </div>
     </div>
-    <div class="badges" id="badges"></div>
+    <div class="head-right">
+      <div class="badges" id="badges" aria-live="polite"></div>
+      <div class="controls-bar">
+        <button class="ctrl-btn" id="toggleRefresh" type="button" aria-pressed="true">Auto-refresh: ON</button>
+        <button class="ctrl-btn primary" id="refreshNow" type="button" title="Reloads the latest generated dashboard data file (does not fetch from Telegram)">Refresh Now</button>
+        <span class="countdown" id="countdown" aria-live="off">Next: 60s</span>
+      </div>
+      <div class="refresh-note" id="refreshStatus" aria-live="polite">Reloads latest generated dashboard data (run live.py to fetch new Telegram posts)</div>
+    </div>
   </header>
-  <div class="kpis" id="kpis"></div>
+
+  <div id="banners"></div>
+  <section class="kpis" id="kpis" aria-label="Live summary metrics"></section>
+
+  <section class="card" aria-label="Telegram live overview">
+    <div class="section-head">
+      <div>
+        <h2>Live Sentiment &amp; Mood Overview</h2>
+        <div class="sub" id="overviewSub">Overall sentiment, emotions, and mood changes across collected posts</div>
+      </div>
+    </div>
+    <div class="overview-grid">
+      <div class="box">
+        <h3>Sentiment distribution</h3>
+        <div class="sub">Positive (&gt; +0.15), neutral, negative (&lt; −0.15)</div>
+        <div id="ovSent" class="chart" style="height:190px"></div>
+        <div id="ovSentBars" class="sent-bars"></div>
+      </div>
+      <div class="box">
+        <h3>Mood &amp; stance</h3>
+        <div class="sub">Anxiety, excitement, support, opposition, sadness</div>
+        <div id="ovStance" class="chart" style="height:260px"></div>
+      </div>
+      <div class="box">
+        <h3>Detected emotions</h3>
+        <div class="sub">Raw emotion labels from the pipeline</div>
+        <div id="ovEmotion" class="chart" style="height:260px"></div>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Mood &amp; post volume over time</h3>
+      <div class="sub" id="ovTimeSub">Average mood (−1 to +1) and sentiment breakdown across all collected posts</div>
+      <div id="ovTimeline" class="chart" style="height:270px"></div>
+    </div>
+  </section>
+
   <div class="layout">
     <aside class="sidecol">
       <div class="card side">
@@ -110,221 +228,986 @@ footer{margin-top:26px;color:var(--muted);font-size:12.5px;text-align:center}
         <div id="kw"></div>
       </div>
     </aside>
-    <section class="card main" id="main"></section>
+    <section class="card main" id="main" aria-live="polite"></section>
   </div>
+
+  <section class="card feed-card" aria-label="Latest collected posts">
+    <div class="section-head">
+      <div>
+        <h2>Latest collected posts</h2>
+        <div class="sub" id="feedSub">Most recent posts stored in live.db (handles hashed by default)</div>
+      </div>
+      <div class="feed-tools">
+        <div class="filter-pills" id="feedFilters" role="group" aria-label="Filter posts by sentiment">
+          <button class="fpill on" type="button" data-f="all">All</button>
+          <button class="fpill" type="button" data-f="positive">Positive</button>
+          <button class="fpill" type="button" data-f="neutral">Neutral</button>
+          <button class="fpill" type="button" data-f="negative">Negative</button>
+        </div>
+        <div class="search-wrap">
+          <input class="search-input" id="feedSearch" type="search" placeholder="Search English or Hindi text, user, emotion…" aria-label="Search latest posts">
+          <button class="search-clear" id="clearSearch" type="button" aria-label="Clear search">Clear</button>
+        </div>
+      </div>
+    </div>
+    <div id="feed"></div>
+  </section>
+
   <footer id="foot"></footer>
 </div>
-<div id="drawer"></div>
+<div id="drawer" role="dialog" aria-modal="false" aria-label="Evidence post"></div>
 
 <script src="vendor/echarts.min.js"></script>
 <script src="vendor/cytoscape.min.js"></script>
 <script src="live_data.js"></script>
 <script>
-const D = window.DATA;
-const COL = ['#8f7be0','#4fbf9a','#ef8f6b','#5aa9e6','#e0709a','#d9b84a'];
-const STC = {Anxiety:'#ef8f6b', Excitement:'#e5c45f', Support:'#4fbf9a', Opposition:'#e0708a', Sadness:'#5aa9e6', Neutral:'#cfc9de'};
-const segIdx = n => Math.max(0, D.segments.findIndex(s => s.name === n));
-const segCol = n => COL[segIdx(n) % COL.length];
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const moodCol = v => v > .15 ? 'var(--pos)' : v < -.15 ? 'var(--neg)' : 'var(--mid)';
-const moodTxt = v => v > .15 ? 'positive' : v < -.15 ? 'negative' : 'mixed';
-const short = d => d.length > 10 ? d.slice(5) : d.slice(5);
-let sel = D.narratives[0] ? D.narratives[0].id : null, tab = 'timeline', charts = [], cy = null, playTimer = null;
+(function () {
+  const STATE_KEY = 'socialpulse_live_state_v1';
+  const REFRESH_SEC_DEFAULT = 60;
+  const COL = ['#8f7be0','#4fbf9a','#ef8f6b','#5aa9e6','#e0709a','#d9b84a'];
+  const STC = {Anxiety:'#ef8f6b', Excitement:'#e5c45f', Support:'#4fbf9a', Opposition:'#e0708a', Sadness:'#5aa9e6', Neutral:'#cfc9de'};
+  const EMO_COL = {joy:'#4fbf9a', admiration:'#65c3a8', love:'#e0709a', surprise:'#e5c45f', neutral:'#cfc9de', fear:'#ef8f6b', sadness:'#5aa9e6', anger:'#e05c74', disapproval:'#c96f91', disgust:'#9b72cf'};
 
-function sparkline(v, color) {
-  const w = 90, h = 26, m = Math.max(...v, 1);
-  const pts = v.map((x, i) => `${(i / Math.max(1, v.length - 1) * w).toFixed(1)},${(h - 2 - x / m * (h - 4)).toFixed(1)}`).join(' ');
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
-}
-
-function renderTop() {
-  const m = D.meta;
-  document.getElementById('badges').innerHTML =
-    (m.synthetic ? '<span class="badge warn">Synthetic sample data, not real</span>' : '') +
-    (m.live ? '<span class="badge" style="background:var(--mint)">● Live, refreshes every minute</span>' : '') +
-    (m.synthetic ? '' : `<span class="badge">${esc(m.dataset)}</span><span class="badge">${m.platforms.map(esc).join(' + ')}</span>`) +
-    `<span class="badge">Stored in ${esc(m.database)}</span><span class="badge">${m.start} to ${m.end}</span>`;
-  const k = D.kpis;
-  document.getElementById('kpis').innerHTML = [
-    ['k0', k.posts.toLocaleString(), 'posts analysed'], ['k1', k.users.toLocaleString(), 'accounts (hashed)'],
-    ['k2', k.narratives, 'narratives found'], ['k3', (k.mean_sent > 0 ? '+' : '') + k.mean_sent.toFixed(2), 'average mood (−1 to +1)']
-  ].map(([c, v, l]) => `<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
-  document.getElementById('foot').innerHTML =
-    `Public data only · accounts are hashed · audience shown in aggregate, groups under ${m.min_group} hidden · ` +
-    `segments from ${esc(m.segments_from)} · sentiment: ${esc(m.models.sentiment)} · sarcasm: ${esc(m.models.sarcasm)} · updated ${esc(m.generated)}`;
-}
-
-function renderList() {
-  document.getElementById('list').innerHTML = D.narratives.map(n => `
-    <button class="nar ${n.id === sel ? 'on' : ''}" data-id="${n.id}">
-      <div class="t"><span>${esc(n.label)}</span><span class="pill ${n.trend}">${n.trend === 'rising' ? '↑' : n.trend === 'fading' ? '↓' : '→'} ${n.burst > 0 ? '+' : ''}${n.burst.toFixed(1)}σ</span></div>
-      <div class="m"><span><i class="dot" style="background:${moodCol(n.mean_sent)}"></i>${moodTxt(n.mean_sent)} · ${n.posts} posts</span>${sparkline(n.volume, COL[0])}</div>
-    </button>`).join('');
-  document.querySelectorAll('.nar').forEach(b => b.onclick = () => { sel = +b.dataset.id; renderList(); renderMain(); });
-}
-
-function renderKw() {
-  document.getElementById('kw').innerHTML = (D.keywords || []).map(k => `<div class="kw"><span><b>${esc(k.word)}</b> <span style="color:var(--muted);font-size:12px">${k.total} uses</span></span>
-    <span style="display:flex;gap:8px;align-items:center">${sparkline(k.series, COL[2])}<span class="pill rising">+${k.burst.toFixed(1)}σ</span></span></div>`).join('') || '<div class="empty">Not enough data</div>';
-}
-function citeHtml(text) {
-  return esc(text).replace(/\[#(\d+)\]/g, (_, id) => `<button class="cite" data-p="${id}">#${id}</button>`);
-}
-function openPost(id) {
-  const p = D.posts[id], d = document.getElementById('drawer');
-  if (!p) return;
-  d.style.display = 'block';
-  d.innerHTML = `<button class="x" onclick="this.parentNode.style.display='none'">×</button><h3 style="font-size:15px;margin-bottom:6px">Evidence post #${id}</h3>${postHtml(id)}`;
-}
-function postHtml(id) {
-  const p = D.posts[id]; if (!p) return '';
-  const c = p.s > .15 ? 'spos' : p.s < -.15 ? 'sneg' : 'sneu';
-  return `<div class="post">${esc(p.t)}<small>${esc(p.u)} · ${esc(p.seg)} · ${p.d} · <span class="s ${c}">${p.s > 0 ? '+' : ''}${p.s}</span> · ${esc(p.e)}${p.sarc ? ' · <b>sarcasm?</b>' : ''}${p.p ? ' · ' + esc(p.p) : ''}</small></div>`;
-}
-function disposeAll() { clearInterval(playTimer); charts.forEach(c => c.dispose()); charts = []; if (cy) { cy.destroy(); cy = null; } }
-function mk(id, opt) { const c = echarts.init(document.getElementById(id)); c.setOption(opt); charts.push(c); return c; }
-
-function renderMain() {
-  disposeAll();
-  const n = D.narratives.find(x => x.id === sel), el = document.getElementById('main');
-  if (!n) { el.innerHTML = '<div class="empty">No narratives found. Check your input data.</div>'; return; }
-  el.innerHTML = `
-    <div class="head"><div><h2>${esc(n.label)}</h2>
-      <div class="chips"><span class="chip">${n.posts} posts</span><span class="chip">mood: ${moodTxt(n.mean_sent)}</span>
-      <span class="chip">strongest feeling: ${esc((n.stance_counts.find(x => x.name !== 'Neutral') || n.stance_counts[0] || {name: 'n/a'}).name)}</span>
-      <span class="chip">sarcasm flagged: ${n.sarcasm_pct}% <span class="tag">low confidence</span></span>
-      <span class="chip">${Object.entries(n.platforms).map(([p, c]) => esc(p) + ' ' + c).join(' · ')}</span>
-      <span class="chip">first seen ${esc(n.seed.date)}</span></div></div>
-      <span class="pill ${n.trend}" style="font-size:14px;padding:6px 14px">${n.trend}</span></div>
-    <div class="insight"><h3>✨ Why is this trending?</h3><p>${citeHtml(n.insight.text)}</p>
-      <div class="note">Written from the posts it cites; click a number to read the post. ${n.insight.ok ? '' : 'Too little evidence to explain.'}</div></div>
-    <div class="tabs">${[['timeline', 'Mood timeline'], ['audience', 'Audience'], ['network', 'Network'], ['spread', 'Spread']]
-      .map(([k, l]) => `<button class="tab ${tab === k ? 'on' : ''}" data-t="${k}">${l}</button>`).join('')}</div>
-    <div id="view"></div>`;
-  el.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab = b.dataset.t; renderMain(); });
-  bindCites(el);
-  ({ timeline, audience, network, spread })[tab](n);
-}
-function bindCites(root) { root.querySelectorAll('.cite').forEach(b => b.onclick = () => openPost(b.dataset.p)); }
-
-function timeline(n) {
-  const v = document.getElementById('view');
-  const flip = n.flips[0];
-  v.innerHTML = `<div class="box"><h3>Mood by audience segment, with post volume</h3>
-    <div class="sub">Lines: average sentiment per segment (−1 negative, +1 positive). Bars: posts per ${D.meta.unit === 'D' ? 'day' : 'hour'}.</div>
-    <div id="c1" class="chart" style="height:340px"></div></div>
-    <div class="grid2" style="margin-top:16px">
-      <div class="box"><h3>Feelings over time</h3><div class="sub">Anxiety, excitement, support, opposition (from emotion detection)</div><div id="c2" class="chart" style="height:260px"></div></div>
-      <div class="box"><h3>Mood flip</h3>${flip ? `<div class="flip"><b>${esc(flip.segment)}</b> turned <b>${flip.to}</b> (from ${flip.from}) around ${flip.date}.
-        <div class="sub" style="margin-top:6px">Posts around the change:</div>${flip.posts.map(postHtml).join('')}</div>`
-        : '<div class="sub">No segment changed sign in this narrative.</div>'}</div></div>`;
-  const series = [{ type: 'bar', name: 'Posts', data: n.volume, yAxisIndex: 0, itemStyle: { color: '#e9e3fb', borderRadius: [6, 6, 0, 0] }, barMaxWidth: 22, z: 1 }];
-  Object.keys(n.sent_seg).forEach(s => {
-    const ser = { type: 'line', name: s, data: n.sent_seg[s], yAxisIndex: 1, smooth: .3, connectNulls: false, showSymbol: true, symbolSize: 4, lineStyle: { width: 3, color: segCol(s) }, itemStyle: { color: segCol(s) }, z: 3 };
-    if (flip && flip.segment === s) {
-      ser.markPoint = { symbol: 'pin', symbolSize: 46, itemStyle: { color: segCol(s) }, label: { color: '#fff', fontSize: 10, formatter: 'flip' },
-        data: [{ coord: [flip.bucket, n.sent_seg[s][flip.bucket]] }] };
-    }
-    series.push(ser);
-  });
-  series[1] && (series[1].markLine = { silent: true, symbol: 'none', lineStyle: { color: '#c9c3d8', type: 'dashed' }, label: { show: false }, data: [{ yAxis: 0 }] });
-  mk('c1', {
-    tooltip: { trigger: 'axis', valueFormatter: x => x == null ? '–' : (+x).toFixed(2) }, legend: { top: 0, textStyle: { color: '#7a7790' } },
-    grid: { left: 44, right: 44, top: 40, bottom: 28 },
-    xAxis: { type: 'category', data: n.dates.map(short), axisLine: { lineStyle: { color: '#e4def0' } }, axisLabel: { color: '#7a7790' } },
-    yAxis: [{ type: 'value', name: 'posts', splitLine: { show: false }, axisLabel: { color: '#7a7790' } },
-      { type: 'value', name: 'mood', min: -1, max: 1, splitLine: { lineStyle: { color: '#f0ebf7' } }, axisLabel: { color: '#7a7790' } }],
-    series
-  });
-  mk('c2', {
-    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0, textStyle: { color: '#7a7790' }, itemWidth: 10, itemHeight: 10 },
-    grid: { left: 36, right: 10, top: 58, bottom: 24 },
-    xAxis: { type: 'category', data: n.dates.map(short), axisLabel: { color: '#7a7790' }, axisLine: { lineStyle: { color: '#e4def0' } } },
-    yAxis: { type: 'value', splitLine: { lineStyle: { color: '#f0ebf7' } }, axisLabel: { color: '#7a7790' } },
-    series: Object.keys(n.stance_series).map(k => ({ type: 'bar', name: k, stack: 'e', data: n.stance_series[k], itemStyle: { color: STC[k] }, barMaxWidth: 22 }))
-  });
-  bindCites(v);
-}
-
-function audience(n) {
-  const v = document.getElementById('view');
-  const dims = [['language', 'Language'], ['region', 'Region (from location text)'], ['age', 'Age group <span class="tag">experimental</span>'], ['interest', 'Interests (from keywords)'], ['profession', 'Professional background (bio and posts)']];
-  v.innerHTML = `<div class="grid3">${dims.map(([k, l], i) => `<div class="box"><h3>${l}</h3>
-    <div class="sub">${n.audience[k].n} of ${n.posts} posts with a signal${n.audience[k].hidden ? ' · ' + n.audience[k].hidden + ' in small groups hidden' : ''}</div>
-    <div id="a${i}" class="chart" style="height:240px"></div></div>`).join('')}</div>
-    <div class="note" style="margin-top:12px">Aggregate estimates from public text and profile signals, not individual profiles. Treat small samples with caution.
-      Age groups are a rough guess from keyword signals (student, office, family words) for posts that contain a signal; they are low confidence.</div>`;
-  dims.forEach(([k], i) => {
-    const rows = n.audience[k].rows.slice().reverse();
-    if (!rows.length) { document.getElementById('a' + i).innerHTML = '<div class="empty">Not enough data</div>'; return; }
-    mk('a' + i, { grid: { left: 110, right: 40, top: 4, bottom: 4 }, tooltip: { formatter: p => `${p.name}: ${p.data.n} posts` },
-      xAxis: { type: 'value', show: false, max: 1 }, yAxis: { type: 'category', data: rows.map(r => r.name), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#2d2a3e', width: 100, overflow: 'truncate' } },
-      series: [{ type: 'bar', barWidth: 16, data: rows.map((r, j) => ({ value: r.share, n: r.n, itemStyle: { color: COL[i % COL.length], borderRadius: 8 } })), label: { show: true, position: 'right', color: '#7a7790', formatter: p => Math.round(p.value * 100) + '%' } }] });
-  });
-}
-
-function network(n) {
-  const v = document.getElementById('view');
-  const segs = [...new Set(n.graph.nodes.map(x => x.segment))];
-  v.innerHTML = `<div class="grid2" style="grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr)"><div><div class="legend">${segs.map(s => `<span><i class="dot" style="background:${segCol(s)}"></i>${esc(s)}</span>`).join('')}<span>bigger circle = more influence</span></div>
-    <div id="cy"></div>
-    <div class="ctrl"><button class="btn" id="play">▶ Play spread</button><input type="range" id="slider" min="${Math.min(...n.graph.nodes.map(x => x.first), n.dates.length - 1)}" max="${n.dates.length - 1}" value="${n.dates.length - 1}"><span id="sday">${n.dates[n.dates.length - 1].slice(5)}</span></div></div>
-    <div class="box"><h3>Key opinion leaders</h3><div class="sub">Ranked by PageRank on replies and mentions</div>
-    ${n.influencers.map(i => `<div class="infl"><span><i class="dot" style="background:${segCol(i.segment)}"></i>${esc(i.user)}</span><span style="color:var(--muted)">${esc(i.segment)} · ${i.posts} posts</span></div>`).join('')}
-    <div class="note">Hashed IDs. Run the pipeline with --show-handles for real public handles.</div></div></div>`;
-  if (!n.graph.nodes.length) { document.getElementById('cy').innerHTML = '<div class="empty">Not enough interactions to draw a graph.</div>'; return; }
-  const max = Math.max(...n.graph.nodes.map(x => x.score)), top = new Set(n.graph.nodes.slice(0, 8).map(x => x.id));
-  cy = cytoscape({
-    container: document.getElementById('cy'), minZoom: .4, maxZoom: 2.5,
-    elements: [...n.graph.nodes.map(x => ({ data: { id: x.id, label: top.has(x.id) ? x.label : '', score: x.score, first: x.first, color: segCol(x.segment) } })),
-      ...n.graph.edges.map(e => ({ data: { source: e.s, target: e.t, w: e.w } }))],
-    style: [
-      { selector: 'node', style: { 'background-color': 'data(color)', width: `mapData(score, 0, ${max}, 12, 54)`, height: `mapData(score, 0, ${max}, 12, 54)`, label: 'data(label)', 'font-size': 10, color: '#2d2a3e', 'text-valign': 'bottom', 'text-margin-y': 3, 'border-width': 2, 'border-color': '#fff' } },
-      { selector: 'edge', style: { width: 'mapData(w, 1, 8, 1, 3)', 'line-color': '#cfc7e2', opacity: .6, 'curve-style': 'bezier', 'target-arrow-shape': 'triangle', 'target-arrow-color': '#cfc7e2', 'arrow-scale': .7 } },
-      { selector: 'node:selected', style: { 'border-color': '#2d2a3e', 'border-width': 3 } }],
-    layout: { name: 'cose', animate: false, nodeRepulsion: () => 9000, idealEdgeLength: () => 70, numIter: 1500, randomize: true }
-  });
-  const sl = document.getElementById('slider'), lab = document.getElementById('sday');
-  const apply = v => { cy.nodes().forEach(x => x.style('display', x.data('first') <= v ? 'element' : 'none')); lab.textContent = n.dates[v].slice(5); };
-  sl.oninput = () => apply(+sl.value);
-  document.getElementById('play').onclick = () => {
-    clearInterval(playTimer); let v = +sl.min; sl.value = v; apply(v);
-    playTimer = setInterval(() => { if (!cy) return clearInterval(playTimer); v++; sl.value = v; apply(v); if (v >= n.dates.length - 1) clearInterval(playTimer); }, 450);
+  let D = window.DATA || null;
+  let charts = [], cy = null, playTimer = null, tickTimer = null;
+  let sel = null, tab = 'timeline', feedFilter = 'all', feedQuery = '', showAllFeed = false;
+  let expandedPosts = new Set();
+  let autoRefresh = true, remaining = REFRESH_SEC_DEFAULT, fetchError = null, isRefreshing = false, lastReloadNote = '';
+  const canFetchJson = location.protocol === 'http:' || location.protocol === 'https:';
+  const norm = s => {
+    const str = String(s ?? '');
+    return (typeof str.normalize === 'function' ? str.normalize('NFC') : str).toLowerCase();
   };
-}
 
-function spread(n) {
-  const v = document.getElementById('view'), T = n.dates.length - 1 || 1;
-  v.innerHTML = `<div class="box"><h3>How it travelled between segments</h3>
-    <div class="sub">First post of this narrative in each segment. Seed: <b>${esc(n.seed.user)}</b> in ${esc(n.seed.segment)} on ${esc(n.seed.date)} <button class="cite" data-p="${n.seed.post}">#${n.seed.post}</button></div>
-    ${n.spread.map(s => `<div class="lane"><span><i class="dot" style="background:${segCol(s.segment)}"></i>${esc(s.segment)}</span>
-      <div class="track"><div class="bar" style="left:${(s.bucket / T * 100).toFixed(1)}%;right:0;background:${segCol(s.segment)};opacity:.85"></div></div>
-      <span style="color:var(--muted);font-size:12.5px">from ${s.first_seen.slice(5)}</span></div>`).join('')}
-    <div class="legend" style="margin-top:12px"><span>${n.dates[0].slice(5)}</span><span style="flex:1"></span><span>${n.dates[n.dates.length - 1].slice(5)}</span></div></div>
-    <div class="grid2" style="margin-top:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
-      <div class="box"><h3>Who talks to whom</h3><div class="sub">Replies and mentions between groups (rows send, columns receive)</div><div id="f1" class="chart" style="height:250px"></div></div>
-      <div class="box"><h3>Cross-group share over time</h3><div class="sub">Share of interactions that cross from one group to another</div><div id="f2" class="chart" style="height:250px"></div></div></div>
-    <div class="box" style="margin-top:16px"><h3>Sample posts</h3>${n.samples.map(postHtml).join('')}</div>`;
-  bindCites(v);
-  const F = n.flow, mx = Math.max(1, ...F.matrix.flat());
-  if (F.total < 3) { ['f1', 'f2'].forEach(i => document.getElementById(i).innerHTML = '<div class="empty">Not enough interactions</div>'); }
-  else {
-    mk('f1', { tooltip: { formatter: p => `${F.segments[p.value[1]]} → ${F.segments[p.value[0]]}: ${p.value[2]}` },
-      grid: { left: 70, right: 10, top: 6, bottom: 28 },
+  function loadState() {
+    try {
+      const s = JSON.parse(sessionStorage.getItem(STATE_KEY) || '{}');
+      if (s.sel !== undefined && s.sel !== null) sel = s.sel;
+      if (s.tab && ['timeline','audience','network','spread'].includes(s.tab)) tab = s.tab;
+      if (s.feedFilter && ['all','positive','neutral','negative'].includes(s.feedFilter)) feedFilter = s.feedFilter;
+      if (typeof s.feedQuery === 'string') feedQuery = s.feedQuery;
+      if (typeof s.autoRefresh === 'boolean') autoRefresh = s.autoRefresh;
+    } catch (_) {}
+  }
+  function saveState() {
+    try {
+      sessionStorage.setItem(STATE_KEY, JSON.stringify({ sel, tab, feedFilter, feedQuery, autoRefresh }));
+    } catch (_) {}
+  }
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const shortDate = d => { const s = String(d || ''); return s.length > 10 ? s.slice(5) : s.slice(5); };
+  const moodCol = v => v > .15 ? 'var(--pos)' : v < -.15 ? 'var(--neg)' : 'var(--mid)';
+  const moodTxt = v => v > .15 ? 'positive' : v < -.15 ? 'negative' : 'mixed';
+  const sentLbl = v => v == null ? 'unscored' : v > .15 ? 'positive' : v < -.15 ? 'negative' : 'neutral';
+  const segIdx = n => Math.max(0, ((D && D.segments) || []).findIndex(s => s.name === n));
+  const segCol = n => COL[segIdx(n) % COL.length];
+
+  function disposeCharts() {
+    clearInterval(playTimer);
+    playTimer = null;
+    charts.forEach(c => { try { c.dispose(); } catch (_) {} });
+    charts = [];
+    if (cy) { try { cy.destroy(); } catch (_) {} cy = null; }
+  }
+  function mkChart(id, opt) {
+    const el = document.getElementById(id);
+    if (!el) return null;
+    if (typeof echarts === 'undefined') {
+      el.innerHTML = '<div class="empty">ECharts library failed to load (check <code>docs/vendor/echarts.min.js</code>).</div>';
+      return null;
+    }
+    const c = echarts.init(el);
+    c.setOption(opt);
+    charts.push(c);
+    return c;
+  }
+  function sparkline(v, color) {
+    const arr = Array.isArray(v) && v.length ? v : [0];
+    const w = 86, h = 24, m = Math.max(...arr, 1);
+    const pts = arr.map((x, i) => `${(i / Math.max(1, arr.length - 1) * w).toFixed(1)},${(h - 2 - x / m * (h - 4)).toFixed(1)}`).join(' ');
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
+  }
+
+  // Derive fallback live metrics when viewing data generated by pipeline.py without live.py enrichment.
+  function getLiveSummary() {
+    const raw = D && D.live ? D.live : null;
+    const narratives = (D && Array.isArray(D.narratives)) ? D.narratives : [];
+    const postMap = (D && D.posts && typeof D.posts === 'object') ? D.posts : {};
+    const postList = Object.entries(postMap).map(([id, p]) => ({
+      id: +id,
+      text: p.t || '',
+      user: p.u || 'u_anon',
+      created_at: p.d || '',
+      platform: p.p || 'telegram',
+      sentiment: p.s != null ? Number(p.s) : null,
+      sentiment_label: sentLbl(p.s != null ? Number(p.s) : null),
+      emotion: '',
+      stance: p.e || 'Neutral',
+      sarcasm: p.sarc || 0,
+      lang: '',
+      segment: p.seg || '',
+    })).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)) || (b.id - a.id));
+
+    if (raw) {
+      return raw;
+    }
+
+    // Aggregate stance counts from narratives as fallback.
+    const stanceTotals = {};
+    narratives.forEach(n => {
+      (n.stance_counts || []).forEach(sc => {
+        stanceTotals[sc.name] = (stanceTotals[sc.name] || 0) + (sc.count || 0);
+      });
+    });
+    const stanceDist = Object.entries(stanceTotals).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
+
+    // Aggregate overall volume & mean mood across narratives by date.
+    const bucketMap = {};
+    narratives.forEach(n => {
+      const dates = n.dates || [];
+      const vol = n.volume || [];
+      const snt = n.sent_all || [];
+      dates.forEach((d, i) => {
+        if (!bucketMap[d]) bucketMap[d] = { vol: 0, sSum: 0, sN: 0 };
+        const v = Number(vol[i] || 0);
+        bucketMap[d].vol += v;
+        if (snt[i] != null && v > 0) {
+          bucketMap[d].sSum += Number(snt[i]) * v;
+          bucketMap[d].sN += v;
+        }
+      });
+    });
+    const orderedDates = Object.keys(bucketMap).sort();
+
+    // Sentiment fallback from sampled posts in D.posts.
+    let pos = 0, neu = 0, neg = 0;
+    postList.forEach(p => {
+      if (p.sentiment_label === 'positive') pos++;
+      else if (p.sentiment_label === 'negative') neg++;
+      else if (p.sentiment_label === 'neutral') neu++;
+    });
+
+    const tgPosts = (D && D.meta && Array.isArray(D.meta.platforms) && D.meta.platforms.includes('telegram') && D.meta.platforms.length === 1)
+      ? ((D.kpis && D.kpis.posts) || 0)
+      : postList.filter(p => String(p.platform).toLowerCase() === 'telegram').length;
+
+    return {
+      status: (D && D.kpis && D.kpis.posts > 0) ? 'ok' : 'empty',
+      error: null,
+      synthetic: Boolean(D && D.meta && D.meta.synthetic),
+      refresh_seconds: REFRESH_SEC_DEFAULT,
+      last_fetch_at: (D && D.meta && D.meta.generated) || '',
+      last_new_posts: null,
+      total_db_posts: (D && D.kpis && D.kpis.posts) || 0,
+      telegram_posts: tgPosts,
+      scored_posts: (D && D.kpis && D.kpis.posts) || 0,
+      sentiment_dist: { positive: pos, neutral: neu, negative: neg, total: pos + neu + neg },
+      sentiment_is_sample: true,
+      emotion_dist: [],
+      stance_dist: stanceDist,
+      overall_timeline: {
+        unit: (D && D.meta && D.meta.unit) || 'D',
+        dates: orderedDates,
+        volume: orderedDates.map(d => bucketMap[d].vol),
+        mean_sent: orderedDates.map(d => bucketMap[d].sN ? Number((bucketMap[d].sSum / bucketMap[d].sN).toFixed(3)) : null),
+        positive: [],
+        neutral: [],
+        negative: [],
+      },
+      latest_posts: postList,
+      dedup_note: '',
+    };
+  }
+
+  function renderEmptyState(badgeText, badgeCls, bannerTitle, bannerHtml, statusNote) {
+    disposeCharts();
+    document.getElementById('badges').innerHTML =
+      `<span class="badge ${badgeCls}"><span class="live-dot"></span>${esc(badgeText)}</span>` +
+      '<span class="badge">telegram</span><span class="badge">DB: live.db</span>';
+    document.getElementById('banners').innerHTML =
+      `<div class="banner ${badgeCls === 'live-err' ? 'error' : 'info'}"><div><b>${esc(bannerTitle)}</b> ${bannerHtml}</div></div>` +
+      (fetchError ? `<div class="banner error"><div><b>Refresh warning:</b> ${esc(fetchError)}. Showing the last loaded snapshot.</div></div>` : '');
+    document.getElementById('kpis').innerHTML = [
+      ['k0', '0', 'Telegram posts collected', statusNote || 'waiting for real Telegram fetch'],
+      ['k1', '0', 'posts analysed', 'live.db has no Telegram data yet'],
+      ['k2', '–', 'average mood', '−1 to +1 scale'],
+      ['k3', '0', 'narratives found', 'needs 50+ real posts'],
+      ['k4', 'Waiting', 'latest sync', (D && D.live && D.live.last_fetch_at) || 'not fetched yet'],
+    ].map(([c, v, l, s]) => `<div class="kpi ${c}"><b>${v}</b><span>${esc(l)}</span><small>${esc(s)}</small></div>`).join('');
+    document.getElementById('overviewSub').textContent = 'No actual Telegram posts have been analysed yet.';
+    document.getElementById('ovTimeSub').textContent = 'Timeline appears once timestamped Telegram posts are analysed.';
+    document.getElementById('ovSent').innerHTML = '<div class="empty">No Telegram sentiment data yet.</div>';
+    document.getElementById('ovSentBars').innerHTML = '';
+    document.getElementById('ovStance').innerHTML = '<div class="empty">No mood or stance data yet.</div>';
+    document.getElementById('ovEmotion').innerHTML = '<div class="empty">No detected emotions yet.</div>';
+    document.getElementById('ovTimeline').innerHTML = '<div class="empty">No mood timeline data yet.</div>';
+    document.getElementById('list').innerHTML = '<div class="empty">No Telegram narratives yet.</div>';
+    document.getElementById('kw').innerHTML = '<div class="empty">No rising keywords yet.</div>';
+    document.getElementById('main').innerHTML =
+      '<div class="empty"><b>Waiting for live Telegram data.</b><br>Connect your Telegram API credentials (<code>TG_API_ID</code> and <code>TG_API_HASH</code>), install dependencies, and run:<br><br><code>python live.py --channels &lt;channel_name&gt; --once --fast</code><br><br>Synthetic sample data is intentionally excluded from this live dashboard (see <code>index.html</code> / <code>data/sample/</code> separately).</div>';
+    document.getElementById('feedSub').textContent = 'Showing 0 Telegram posts (handles hashed by default)';
+    document.getElementById('feed').innerHTML = '<div class="empty">No Telegram posts collected yet.</div>';
+    document.getElementById('foot').innerHTML = 'SocialPulse AI · Live Telegram Dashboard · Public data only · Handles hashed by default · Synthetic sample data excluded';
+  }
+
+  function renderMissingData() {
+    renderEmptyState(
+      'No data file',
+      'live-err',
+      'live_data.js not found.',
+      'Run <code>python live.py --channels &lt;channel_name&gt; --once --fast</code> after setting <code>TG_API_ID</code> and <code>TG_API_HASH</code> to generate <code>docs/live_data.js</code> and <code>docs/live_data.json</code>.',
+      'waiting for live.py'
+    );
+  }
+
+  function renderTop(live) {
+    const m = D.meta || {};
+    const k = D.kpis || {};
+    const status = fetchError ? 'warning' : (live.status || 'ok');
+    let liveBadge = '';
+    if (status === 'error') {
+      liveBadge = '<span class="badge live-err"><span class="live-dot"></span>Fetch error</span>';
+    } else if (status === 'collecting') {
+      liveBadge = '<span class="badge live-wait"><span class="live-dot"></span>Collecting (need 50+)</span>';
+    } else if (status === 'empty') {
+      liveBadge = '<span class="badge live-wait"><span class="live-dot"></span>Waiting for Telegram data</span>';
+    } else if (autoRefresh && m.live !== false) {
+      liveBadge = `<span class="badge live-on"><span class="live-dot"></span>Live · ${canFetchJson ? 'auto-updates' : 'auto-reloads'}</span>`;
+    } else {
+      liveBadge = '<span class="badge">Live paused</span>';
+    }
+
+    const platText = (m.platforms && m.platforms.length) ? m.platforms.map(esc).join(' + ') : 'telegram';
+    const rangeText = (m.start && m.end) ? `${esc(m.start)} to ${esc(m.end)}` : 'no date range yet';
+    document.getElementById('badges').innerHTML =
+      liveBadge +
+      `<span class="badge">${esc(m.dataset || 'Live Telegram')}</span>` +
+      `<span class="badge">${platText}</span>` +
+      `<span class="badge">DB: ${esc(m.database || 'SQLite')}</span>` +
+      `<span class="badge">${rangeText}</span>`;
+
+    // Banners
+    const banners = [];
+    if (fetchError) {
+      banners.push(`<div class="banner error"><div><b>Refresh warning:</b> ${esc(fetchError)}. Showing the last loaded snapshot.</div></div>`);
+    }
+    if (live.error) {
+      const cls = (live.status === 'collecting' || live.status === 'empty') ? 'info' : 'error';
+      const title = live.status === 'collecting' ? 'Still collecting posts:' : live.status === 'empty' ? 'No live Telegram data yet:' : 'Pipeline notice:';
+      banners.push(`<div class="banner ${cls}"><div><b>${title}</b> ${esc(live.error)}</div></div>`);
+    }
+    document.getElementById('banners').innerHTML = banners.join('');
+
+    // KPIs
+    const risingCount = (D.narratives || []).filter(n => n.trend === 'rising').length;
+    const totalAnalysed = Number(k.posts || 0);
+    const hasScores = Number(live.scored_posts || totalAnalysed) > 0;
+    const meanSent = Number(k.mean_sent || 0);
+    const sDist = live.sentiment_dist || { positive: 0, neutral: 0, negative: 0, total: 0 };
+    const sTotal = sDist.total || 0;
+    const posPct = sTotal ? Math.round(100 * sDist.positive / sTotal) : 0;
+    const negPct = sTotal ? Math.round(100 * sDist.negative / sTotal) : 0;
+    const tgPosts = Number(live.telegram_posts || 0);
+    const tgSub = tgPosts > 0
+      ? (live.channels_requested && live.channels_requested.length ? live.channels_requested.map(c => '@' + c).join(', ') : 'stored in live.db')
+      : 'no Telegram posts yet';
+    const newText = status === 'empty' ? 'Waiting' : (live.last_new_posts != null ? `+${Number(live.last_new_posts).toLocaleString()} new` : 'synced');
+    const lastTime = live.last_fetch_at || m.generated || '–';
+
+    document.getElementById('kpis').innerHTML = [
+      ['k0', tgPosts.toLocaleString(), 'Telegram posts collected', tgSub],
+      ['k1', Number(totalAnalysed || live.total_db_posts || 0).toLocaleString(), 'total posts analysed', `${Number(k.users || 0).toLocaleString()} unique accounts (hashed)`],
+      ['k2', hasScores ? (meanSent > 0 ? '+' : '') + meanSent.toFixed(2) : '–', 'average mood (−1 to +1)', sTotal ? `${posPct}% pos · ${negPct}% neg` : (hasScores ? moodTxt(meanSent) : 'waiting for posts')],
+      ['k3', Number(k.narratives || 0).toLocaleString(), 'narratives found', `${risingCount} rising now`],
+      ['k4', esc(newText), 'latest sync', lastTime],
+    ].map(([c, v, l, s]) => `<div class="kpi ${c}"><b>${v}</b><span>${esc(l)}</span><small title="${esc(s)}">${esc(s)}</small></div>`).join('');
+
+    const models = m.models || {};
+    document.getElementById('foot').innerHTML =
+      `Public data only · accounts are hashed by default · small audience groups under ${esc(m.min_group ?? 5)} hidden · ` +
+      `segments from ${esc(m.segments_from || 'n/a')} · sentiment: ${esc(models.sentiment || 'n/a')} · emotion: ${esc(models.emotion || 'n/a')} · ` +
+      `sarcasm: ${esc(models.sarcasm || 'rule-based')} · updated ${esc(m.generated || 'n/a')}` +
+      (live.dedup_note ? `<br>${esc(live.dedup_note)}` : '');
+  }
+
+  function renderOverview(live) {
+    const sDist = live.sentiment_dist || { positive: 0, neutral: 0, negative: 0, total: 0 };
+    const total = Number(sDist.total || 0);
+    const subEl = document.getElementById('overviewSub');
+    subEl.textContent = live.sentiment_is_sample
+      ? 'Overall stance & timeline from narratives; sentiment donut uses sampled posts (run live.py for full DB totals).'
+      : `Computed across ${Number(live.scored_posts || total).toLocaleString()} scored posts in live.db.`;
+
+    // 1. Sentiment donut + bars
+    if (!total) {
+      document.getElementById('ovSent').innerHTML = '<div class="empty">No scored sentiment data yet.</div>';
+      document.getElementById('ovSentBars').innerHTML = '';
+    } else {
+      mkChart('ovSent', {
+        tooltip: { trigger: 'item', formatter: p => `${p.name}: ${p.value.toLocaleString()} (${p.percent}%)` },
+        color: ['#4fbf9a', '#cfc9de', '#e0708a'],
+        series: [{
+          type: 'pie', radius: ['54%', '82%'], center: ['50%', '50%'],
+          avoidLabelOverlap: true,
+          itemStyle: { borderRadius: 6, borderColor: '#faf8fd', borderWidth: 3 },
+          label: { show: true, position: 'center', formatter: `{tot|${total.toLocaleString()}}\n{sub|posts}`, rich: { tot: { fontFamily: 'Fraunces, Georgia, serif', fontSize: 20, fontWeight: 700, color: '#2d2a3e' }, sub: { fontSize: 11, color: '#6f6c85' } } },
+          data: [
+            { name: 'Positive', value: sDist.positive },
+            { name: 'Neutral', value: sDist.neutral },
+            { name: 'Negative', value: sDist.negative },
+          ],
+        }],
+      });
+      const rows = [
+        ['Positive', sDist.positive, '#4fbf9a'],
+        ['Neutral', sDist.neutral, '#b9b4c9'],
+        ['Negative', sDist.negative, '#e0708a'],
+      ];
+      document.getElementById('ovSentBars').innerHTML = rows.map(([label, val, col]) => {
+        const pct = Math.round(100 * val / total);
+        return `<div class="sent-row"><span><b>${label}</b></span><div class="sent-track"><div class="sent-fill" style="width:${pct}%;background:${col}"></div></div><span class="sent-val">${val.toLocaleString()} (${pct}%)</span></div>`;
+      }).join('');
+    }
+
+    // 2. Mood & Stance horizontal bars
+    const stances = (live.stance_dist || []).slice().reverse();
+    if (!stances.length) {
+      document.getElementById('ovStance').innerHTML = '<div class="empty">No mood / stance distribution available yet.</div>';
+    } else {
+      const sSum = stances.reduce((acc, x) => acc + x.count, 0) || 1;
+      mkChart('ovStance', {
+        tooltip: { formatter: p => `${p.name}: ${p.value.toLocaleString()} (${Math.round(100 * p.value / sSum)}%)` },
+        grid: { left: 86, right: 48, top: 8, bottom: 8 },
+        xAxis: { type: 'value', show: false },
+        yAxis: { type: 'category', data: stances.map(x => x.name), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#2d2a3e', fontSize: 12 } },
+        series: [{
+          type: 'bar', barWidth: 18,
+          data: stances.map(x => ({ value: x.count, itemStyle: { color: STC[x.name] || '#8f7be0', borderRadius: 8 } })),
+          label: { show: true, position: 'right', color: '#6f6c85', fontSize: 11.5, formatter: p => Math.round(100 * p.value / sSum) + '%' },
+        }],
+      });
+    }
+
+    // 3. Raw Emotions bars
+    const emotions = (live.emotion_dist || []).slice(0, 10).reverse();
+    if (!emotions.length) {
+      document.getElementById('ovEmotion').innerHTML = '<div class="empty">Raw emotion labels appear after <code>live.py</code> reads <code>live.db</code>.</div>';
+    } else {
+      const eSum = emotions.reduce((acc, x) => acc + x.count, 0) || 1;
+      mkChart('ovEmotion', {
+        tooltip: { formatter: p => `${p.name}: ${p.value.toLocaleString()} (${Math.round(100 * p.value / eSum)}%)` },
+        grid: { left: 86, right: 48, top: 8, bottom: 8 },
+        xAxis: { type: 'value', show: false },
+        yAxis: { type: 'category', data: emotions.map(x => x.name), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#2d2a3e', fontSize: 12 } },
+        series: [{
+          type: 'bar', barWidth: 16,
+          data: emotions.map(x => ({ value: x.count, itemStyle: { color: EMO_COL[x.name] || '#8f7be0', borderRadius: 8 } })),
+          label: { show: true, position: 'right', color: '#6f6c85', fontSize: 11.5, formatter: p => p.value.toLocaleString() },
+        }],
+      });
+    }
+
+    // 4. Overall mood & post volume over time
+    const tl = live.overall_timeline || {};
+    const dates = tl.dates || [];
+    document.getElementById('ovTimeSub').textContent =
+      `Average mood line (−1 negative to +1 positive) and post volume per ${tl.unit === 'h' ? 'hour' : 'day'}`;
+    if (!dates.length) {
+      document.getElementById('ovTimeline').innerHTML = '<div class="empty">Not enough timestamped posts yet to plot mood over time.</div>';
+    } else {
+      const hasBreakdown = Array.isArray(tl.positive) && tl.positive.length === dates.length;
+      const series = hasBreakdown
+        ? [
+            { type: 'bar', name: 'Positive', stack: 'v', data: tl.positive, yAxisIndex: 0, itemStyle: { color: '#bce9d8' }, barMaxWidth: 28, z: 1 },
+            { type: 'bar', name: 'Neutral', stack: 'v', data: tl.neutral, yAxisIndex: 0, itemStyle: { color: '#e5e0f0' }, barMaxWidth: 28, z: 1 },
+            { type: 'bar', name: 'Negative', stack: 'v', data: tl.negative, yAxisIndex: 0, itemStyle: { color: '#f5c7d2', borderRadius: [5, 5, 0, 0] }, barMaxWidth: 28, z: 1 },
+          ]
+        : [
+            { type: 'bar', name: 'Posts', data: tl.volume || [], yAxisIndex: 0, itemStyle: { color: '#e9e3fb', borderRadius: [6, 6, 0, 0] }, barMaxWidth: 28, z: 1 },
+          ];
+      series.push({
+        type: 'line', name: 'Average mood', data: tl.mean_sent || [], yAxisIndex: 1,
+        smooth: 0.3, connectNulls: true, symbolSize: 6,
+        lineStyle: { width: 3, color: '#8f7be0' }, itemStyle: { color: '#8f7be0' }, z: 3,
+        markLine: { silent: true, symbol: 'none', lineStyle: { color: '#c4bdd6', type: 'dashed' }, label: { show: false }, data: [{ yAxis: 0 }] },
+      });
+      mkChart('ovTimeline', {
+        tooltip: { trigger: 'axis' },
+        legend: { top: 0, textStyle: { color: '#6f6c85' } },
+        grid: { left: 46, right: 46, top: 38, bottom: 28 },
+        xAxis: { type: 'category', data: dates.map(shortDate), axisLine: { lineStyle: { color: '#e4def0' } }, axisLabel: { color: '#6f6c85' } },
+        yAxis: [
+          { type: 'value', name: 'posts', splitLine: { show: false }, axisLabel: { color: '#6f6c85' } },
+          { type: 'value', name: 'mood', min: -1, max: 1, splitLine: { lineStyle: { color: '#f0ebf7' } }, axisLabel: { color: '#6f6c85' } },
+        ],
+        series,
+      });
+    }
+  }
+
+  function renderList() {
+    const narratives = (D && D.narratives) || [];
+    if (!narratives.length) {
+      document.getElementById('list').innerHTML = '<div class="empty">No narratives detected yet. At least 50 posts are required.</div>';
+      return;
+    }
+    if (!narratives.some(n => n.id === sel)) sel = narratives[0].id;
+    document.getElementById('list').innerHTML = narratives.map(n => `
+      <button class="nar ${n.id === sel ? 'on' : ''}" type="button" data-id="${n.id}">
+        <div class="t"><span>${esc(n.label)}</span><span class="pill ${esc(n.trend)}">${n.trend === 'rising' ? '↑' : n.trend === 'fading' ? '↓' : '→'} ${n.burst > 0 ? '+' : ''}${Number(n.burst || 0).toFixed(1)}σ</span></div>
+        <div class="m"><span><i class="dot" style="background:${moodCol(n.mean_sent)}"></i>${moodTxt(n.mean_sent)} · ${n.posts} posts</span>${sparkline(n.volume, COL[0])}</div>
+      </button>`).join('');
+    document.querySelectorAll('.nar').forEach(b => {
+      b.onclick = () => {
+        sel = +b.dataset.id;
+        saveState();
+        renderList();
+        renderMain();
+      };
+    });
+  }
+
+  function renderKw() {
+    const kws = (D && D.keywords) || [];
+    document.getElementById('kw').innerHTML = kws.length
+      ? kws.map(k => `<div class="kw"><span><b>${esc(k.word)}</b> <span style="color:var(--muted);font-size:12px">${k.total} uses</span></span>
+          <span style="display:flex;gap:8px;align-items:center">${sparkline(k.series, COL[2])}<span class="pill rising">+${Number(k.burst || 0).toFixed(1)}σ</span></span></div>`).join('')
+      : '<div class="empty">Not enough data for rising keywords yet.</div>';
+  }
+
+  function citeHtml(text) {
+    return esc(text).replace(/\[#(\d+)\]/g, (_, id) => `<button class="cite" type="button" data-p="${id}">#${id}</button>`);
+  }
+  function postHtml(id) {
+    const p = D && D.posts && D.posts[id];
+    if (!p) return '';
+    const c = p.s > .15 ? 'spos' : p.s < -.15 ? 'sneg' : 'sneu';
+    return `<div class="post">${esc(p.t)}<small>${esc(p.u)} · ${esc(p.seg)} · ${esc(p.d)} · <span class="s ${c}">${p.s > 0 ? '+' : ''}${p.s}</span> · ${esc(p.e)}${p.sarc ? ' · <b>sarcasm?</b>' : ''}${p.p ? ' · ' + esc(p.p) : ''}</small></div>`;
+  }
+  function openPost(id) {
+    const p = D && D.posts && D.posts[id];
+    const d = document.getElementById('drawer');
+    if (!p) return;
+    d.style.display = 'block';
+    d.innerHTML = `<button class="x" type="button" aria-label="Close post drawer">×</button><h3 style="font-size:15px;margin-bottom:6px">Evidence post #${esc(id)}</h3>${postHtml(id)}`;
+    d.querySelector('button.x').onclick = () => { d.style.display = 'none'; };
+  }
+  function bindCites(root) {
+    root.querySelectorAll('.cite').forEach(b => { b.onclick = () => openPost(b.dataset.p); });
+  }
+
+  function renderMain() {
+    const narratives = (D && D.narratives) || [];
+    const el = document.getElementById('main');
+    const n = narratives.find(x => x.id === sel);
+    if (!n) {
+      el.innerHTML = '<div class="empty">No narratives found yet. Once at least 50 posts are collected in <code>live.db</code>, narrative timelines, audience segments, and spread graphs will appear here.</div>';
+      return;
+    }
+    const topFeeling = (n.stance_counts && (n.stance_counts.find(x => x.name !== 'Neutral') || n.stance_counts[0])) || { name: 'n/a' };
+    const platChips = Object.entries(n.platforms || {}).map(([p, c]) => esc(p) + ' ' + c).join(' · ') || 'telegram';
+    el.innerHTML = `
+      <div class="head">
+        <div>
+          <h2>${esc(n.label)}</h2>
+          <div class="chips">
+            <span class="chip">${n.posts} posts</span>
+            <span class="chip">mood: ${moodTxt(n.mean_sent)}</span>
+            <span class="chip">strongest feeling: ${esc(topFeeling.name)}</span>
+            <span class="chip">sarcasm flagged: ${n.sarcasm_pct ?? 0}% <span class="tag">low confidence</span></span>
+            <span class="chip">${platChips}</span>
+            <span class="chip">first seen ${esc((n.seed && n.seed.date) || 'n/a')}</span>
+          </div>
+        </div>
+        <span class="pill ${esc(n.trend)}" style="font-size:13.5px;padding:6px 14px">${esc(n.trend)}</span>
+      </div>
+      <div class="insight">
+        <h3>✨ Why is this trending?</h3>
+        <p>${citeHtml((n.insight && n.insight.text) || 'No insight generated yet.')}</p>
+        <div class="note">Written from the posts it cites; click a post number to read the evidence. ${(n.insight && n.insight.ok) ? '' : 'Too little evidence to explain.'}</div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Narrative views">
+        ${[['timeline', 'Mood timeline'], ['audience', 'Audience'], ['network', 'Network'], ['spread', 'Spread']]
+          .map(([k, l]) => `<button class="tab ${tab === k ? 'on' : ''}" type="button" role="tab" aria-selected="${tab === k}" data-t="${k}">${l}</button>`).join('')}
+      </div>
+      <div id="view" role="tabpanel"></div>`;
+    el.querySelectorAll('.tab').forEach(b => {
+      b.onclick = () => {
+        tab = b.dataset.t;
+        saveState();
+        renderAll(false);
+      };
+    });
+    bindCites(el);
+    ({ timeline, audience, network, spread })[tab](n);
+  }
+
+  function timeline(n) {
+    const v = document.getElementById('view');
+    const flip = (n.flips && n.flips[0]) || null;
+    const dates = n.dates || [];
+    v.innerHTML = `<div class="box"><h3>Mood by audience segment, with post volume</h3>
+      <div class="sub">Lines: average sentiment per segment (−1 negative, +1 positive). Bars: posts per ${(D.meta && D.meta.unit) === 'D' ? 'day' : 'hour'}.</div>
+      <div id="c1" class="chart" style="height:320px"></div></div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="box"><h3>Feelings over time</h3><div class="sub">Anxiety, excitement, support, opposition (from emotion detection)</div><div id="c2" class="chart" style="height:260px"></div></div>
+        <div class="box"><h3>Mood flip</h3>${flip ? `<div class="flip"><b>${esc(flip.segment)}</b> turned <b>${esc(flip.to)}</b> (from ${esc(flip.from)}) around ${esc(flip.date)}.
+          <div class="sub" style="margin-top:6px">Posts around the change:</div>${(flip.posts || []).map(postHtml).join('')}</div>`
+          : '<div class="sub">No segment changed sign in this narrative.</div>'}</div></div>`;
+    if (!dates.length) {
+      document.getElementById('c1').innerHTML = '<div class="empty">No timeline points yet.</div>';
+      document.getElementById('c2').innerHTML = '<div class="empty">No stance series yet.</div>';
+      return;
+    }
+    const series = [{ type: 'bar', name: 'Posts', data: n.volume || [], yAxisIndex: 0, itemStyle: { color: '#e9e3fb', borderRadius: [6, 6, 0, 0] }, barMaxWidth: 22, z: 1 }];
+    Object.keys(n.sent_seg || {}).forEach(s => {
+      const ser = { type: 'line', name: s, data: n.sent_seg[s], yAxisIndex: 1, smooth: .3, connectNulls: false, showSymbol: true, symbolSize: 4, lineStyle: { width: 3, color: segCol(s) }, itemStyle: { color: segCol(s) }, z: 3 };
+      if (flip && flip.segment === s && n.sent_seg[s][flip.bucket] != null) {
+        ser.markPoint = { symbol: 'pin', symbolSize: 46, itemStyle: { color: segCol(s) }, label: { color: '#fff', fontSize: 10, formatter: 'flip' },
+          data: [{ coord: [flip.bucket, n.sent_seg[s][flip.bucket]] }] };
+      }
+      series.push(ser);
+    });
+    if (series[1]) {
+      series[1].markLine = { silent: true, symbol: 'none', lineStyle: { color: '#c9c3d8', type: 'dashed' }, label: { show: false }, data: [{ yAxis: 0 }] };
+    }
+    mkChart('c1', {
+      tooltip: { trigger: 'axis', valueFormatter: x => x == null ? '–' : (+x).toFixed(2) },
+      legend: { top: 0, textStyle: { color: '#6f6c85' } },
+      grid: { left: 44, right: 44, top: 40, bottom: 28 },
+      xAxis: { type: 'category', data: dates.map(shortDate), axisLine: { lineStyle: { color: '#e4def0' } }, axisLabel: { color: '#6f6c85' } },
+      yAxis: [{ type: 'value', name: 'posts', splitLine: { show: false }, axisLabel: { color: '#6f6c85' } },
+        { type: 'value', name: 'mood', min: -1, max: 1, splitLine: { lineStyle: { color: '#f0ebf7' } }, axisLabel: { color: '#6f6c85' } }],
+      series,
+    });
+    mkChart('c2', {
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+      legend: { top: 0, textStyle: { color: '#6f6c85' }, itemWidth: 10, itemHeight: 10 },
+      grid: { left: 36, right: 10, top: 58, bottom: 24 },
+      xAxis: { type: 'category', data: dates.map(shortDate), axisLabel: { color: '#6f6c85' }, axisLine: { lineStyle: { color: '#e4def0' } } },
+      yAxis: { type: 'value', splitLine: { lineStyle: { color: '#f0ebf7' } }, axisLabel: { color: '#6f6c85' } },
+      series: Object.keys(n.stance_series || {}).map(k => ({ type: 'bar', name: k, stack: 'e', data: n.stance_series[k], itemStyle: { color: STC[k] || '#8f7be0' }, barMaxWidth: 22 })),
+    });
+    bindCites(v);
+  }
+
+  function audience(n) {
+    const v = document.getElementById('view');
+    const dims = [['language', 'Language'], ['region', 'Region (from location text)'], ['age', 'Age group <span class="tag">experimental</span>'], ['interest', 'Interests (from keywords)'], ['profession', 'Professional background']];
+    const aud = n.audience || {};
+    v.innerHTML = `<div class="grid3">${dims.map(([k, l], i) => {
+      const a = aud[k] || { n: 0, hidden: 0, rows: [] };
+      return `<div class="box"><h3>${l}</h3>
+        <div class="sub">${a.n} of ${n.posts} posts with a signal${a.hidden ? ' · ' + a.hidden + ' in small groups hidden' : ''}</div>
+        <div id="a${i}" class="chart" style="height:240px"></div></div>`;
+    }).join('')}</div>
+    <div class="note" style="margin-top:12px">Aggregate estimates from public text and profile signals, not individual profiles. Age groups are experimental keyword signals with low confidence.</div>`;
+    dims.forEach(([k], i) => {
+      const rows = ((aud[k] && aud[k].rows) || []).slice().reverse();
+      if (!rows.length) { document.getElementById('a' + i).innerHTML = '<div class="empty">Not enough data</div>'; return; }
+      mkChart('a' + i, {
+        grid: { left: 108, right: 42, top: 4, bottom: 4 },
+        tooltip: { formatter: p => `${p.name}: ${p.data.n} posts` },
+        xAxis: { type: 'value', show: false, max: 1 },
+        yAxis: { type: 'category', data: rows.map(r => r.name), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#2d2a3e', width: 100, overflow: 'truncate' } },
+        series: [{ type: 'bar', barWidth: 16, data: rows.map(r => ({ value: r.share, n: r.n, itemStyle: { color: COL[i % COL.length], borderRadius: 8 } })), label: { show: true, position: 'right', color: '#6f6c85', formatter: p => Math.round(p.value * 100) + '%' } }],
+      });
+    });
+  }
+
+  function network(n) {
+    const v = document.getElementById('view');
+    const nodes = (n.graph && n.graph.nodes) || [];
+    const edges = (n.graph && n.graph.edges) || [];
+    const dates = n.dates || [];
+    const segs = [...new Set(nodes.map(x => x.segment))];
+    const maxIdx = Math.max(0, dates.length - 1);
+    const minIdx = nodes.length ? Math.min(...nodes.map(x => x.first || 0), maxIdx) : 0;
+    v.innerHTML = `<div class="grid2" style="grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr)"><div>
+      <div class="legend">${segs.map(s => `<span><i class="dot" style="background:${segCol(s)}"></i>${esc(s)}</span>`).join('')}<span>bigger circle = more influence</span></div>
+      <div id="cy"></div>
+      <div class="ctrl"><button class="btn" type="button" id="play">▶ Play spread</button><input type="range" id="slider" min="${minIdx}" max="${maxIdx}" value="${maxIdx}" aria-label="Playback time"><span id="sday">${dates[maxIdx] ? esc(shortDate(dates[maxIdx])) : '–'}</span></div></div>
+      <div class="box"><h3>Key opinion leaders</h3><div class="sub">Ranked by PageRank on replies and mentions</div>
+      ${(n.influencers || []).map(i => `<div class="infl"><span><i class="dot" style="background:${segCol(i.segment)}"></i>${esc(i.user)}</span><span style="color:var(--muted)">${esc(i.segment)} · ${i.posts} posts</span></div>`).join('') || '<div class="empty">No influencers yet.</div>'}
+      <div class="note">Hashed IDs. Run live.py with --show-handles for real public handles.</div></div></div>`;
+    if (!nodes.length) {
+      document.getElementById('cy').innerHTML = '<div class="empty">Not enough interactions to draw a graph.</div>';
+      return;
+    }
+    if (typeof cytoscape === 'undefined') {
+      document.getElementById('cy').innerHTML = '<div class="empty">Cytoscape library failed to load (check <code>docs/vendor/cytoscape.min.js</code>).</div>';
+      return;
+    }
+    const maxScore = Math.max(...nodes.map(x => x.score || 0), 0) || 1;
+    const top = new Set(nodes.slice(0, 8).map(x => x.id));
+    cy = cytoscape({
+      container: document.getElementById('cy'), minZoom: .4, maxZoom: 2.5,
+      elements: [
+        ...nodes.map(x => ({ data: { id: x.id, label: top.has(x.id) ? x.label : '', score: x.score || 0, first: x.first || 0, color: segCol(x.segment) } })),
+        ...edges.map(e => ({ data: { source: e.s, target: e.t, w: e.w || 1 } })),
+      ],
+      style: [
+        { selector: 'node', style: { 'background-color': 'data(color)', width: `mapData(score, 0, ${maxScore}, 12, 54)`, height: `mapData(score, 0, ${maxScore}, 12, 54)`, label: 'data(label)', 'font-size': 10, color: '#2d2a3e', 'text-valign': 'bottom', 'text-margin-y': 3, 'border-width': 2, 'border-color': '#fff' } },
+        { selector: 'edge', style: { width: 'mapData(w, 1, 8, 1, 3)', 'line-color': '#cfc7e2', opacity: .6, 'curve-style': 'bezier', 'target-arrow-shape': 'triangle', 'target-arrow-color': '#cfc7e2', 'arrow-scale': .7 } },
+        { selector: 'node:selected', style: { 'border-color': '#2d2a3e', 'border-width': 3 } },
+      ],
+      layout: { name: 'cose', animate: false, nodeRepulsion: () => 9000, idealEdgeLength: () => 70, numIter: 1500, randomize: true },
+    });
+    const sl = document.getElementById('slider'), lab = document.getElementById('sday');
+    const apply = val => {
+      cy.nodes().forEach(x => x.style('display', x.data('first') <= val ? 'element' : 'none'));
+      lab.textContent = dates[val] ? shortDate(dates[val]) : '–';
+    };
+    sl.oninput = () => apply(+sl.value);
+    document.getElementById('play').onclick = () => {
+      clearInterval(playTimer);
+      let val = +sl.min;
+      sl.value = val;
+      apply(val);
+      playTimer = setInterval(() => {
+        if (!cy) return clearInterval(playTimer);
+        val++;
+        sl.value = val;
+        apply(val);
+        if (val >= maxIdx) clearInterval(playTimer);
+      }, 450);
+    };
+  }
+
+  function spread(n) {
+    const v = document.getElementById('view');
+    const dates = n.dates || [];
+    const T = Math.max(1, dates.length - 1);
+    const seed = n.seed || {};
+    v.innerHTML = `<div class="box"><h3>How it travelled between segments</h3>
+      <div class="sub">First post of this narrative in each segment. Seed: <b>${esc(seed.user || 'n/a')}</b> in ${esc(seed.segment || 'n/a')} on ${esc(seed.date || 'n/a')} ${seed.post != null ? `<button class="cite" type="button" data-p="${seed.post}">#${seed.post}</button>` : ''}</div>
+      ${(n.spread || []).map(s => `<div class="lane"><span><i class="dot" style="background:${segCol(s.segment)}"></i>${esc(s.segment)}</span>
+        <div class="track"><div class="bar" style="left:${((s.bucket || 0) / T * 100).toFixed(1)}%;right:0;background:${segCol(s.segment)};opacity:.85"></div></div>
+        <span style="color:var(--muted);font-size:12.5px">from ${esc(shortDate(s.first_seen))}</span></div>`).join('') || '<div class="empty">No spread data yet.</div>'}
+      <div class="legend" style="margin-top:12px"><span>${dates[0] ? esc(shortDate(dates[0])) : ''}</span><span style="flex:1"></span><span>${dates[dates.length - 1] ? esc(shortDate(dates[dates.length - 1])) : ''}</span></div></div>
+      <div class="grid2" style="margin-top:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+        <div class="box"><h3>Who talks to whom</h3><div class="sub">Replies and mentions between groups</div><div id="f1" class="chart" style="height:250px"></div></div>
+        <div class="box"><h3>Cross-group share over time</h3><div class="sub">Share of interactions crossing between groups</div><div id="f2" class="chart" style="height:250px"></div></div></div>
+      <div class="box" style="margin-top:16px"><h3>Sample posts</h3>${(n.samples || []).map(postHtml).join('') || '<div class="empty">No sample posts available.</div>'}</div>`;
+    bindCites(v);
+    const F = n.flow || { total: 0, matrix: [], segments: [], cross: [] };
+    if ((F.total || 0) < 3 || !F.segments || !F.segments.length) {
+      ['f1', 'f2'].forEach(id => { document.getElementById(id).innerHTML = '<div class="empty">Not enough interactions</div>'; });
+      return;
+    }
+    const mx = Math.max(1, ...F.matrix.flat());
+    mkChart('f1', {
+      tooltip: { formatter: p => `${F.segments[p.value[1]]} → ${F.segments[p.value[0]]}: ${p.value[2]}` },
+      grid: { left: 74, right: 10, top: 6, bottom: 28 },
       xAxis: { type: 'category', data: F.segments, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#2d2a3e' } },
       yAxis: { type: 'category', data: F.segments, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#2d2a3e' } },
       visualMap: { min: 0, max: mx, show: false, inRange: { color: ['#f6f3fc', '#8f7be0'] } },
-      series: [{ type: 'heatmap', data: F.matrix.flatMap((row, y) => row.map((v, x) => [x, y, v])), label: { show: true, color: '#2d2a3e' }, itemStyle: { borderColor: '#fff', borderWidth: 3, borderRadius: 8 } }] });
-    mk('f2', { tooltip: { trigger: 'axis', valueFormatter: x => x == null ? '–' : Math.round(x * 100) + '%' }, grid: { left: 40, right: 12, top: 10, bottom: 24 },
-      xAxis: { type: 'category', data: n.dates.map(short), axisLabel: { color: '#7a7790' }, axisLine: { lineStyle: { color: '#e4def0' } } },
-      yAxis: { type: 'value', min: 0, max: 1, axisLabel: { color: '#7a7790', formatter: x => Math.round(x * 100) + '%' }, splitLine: { lineStyle: { color: '#f0ebf7' } } },
-      series: [{ type: 'line', data: F.cross, connectNulls: true, smooth: .3, showSymbol: false, lineStyle: { width: 3, color: COL[2] }, areaStyle: { color: 'rgba(239,143,107,.15)' } }] });
+      series: [{ type: 'heatmap', data: F.matrix.flatMap((row, y) => row.map((val, x) => [x, y, val])), label: { show: true, color: '#2d2a3e' }, itemStyle: { borderColor: '#fff', borderWidth: 3, borderRadius: 8 } }],
+    });
+    mkChart('f2', {
+      tooltip: { trigger: 'axis', valueFormatter: x => x == null ? '–' : Math.round(x * 100) + '%' },
+      grid: { left: 40, right: 12, top: 10, bottom: 24 },
+      xAxis: { type: 'category', data: dates.map(shortDate), axisLabel: { color: '#6f6c85' }, axisLine: { lineStyle: { color: '#e4def0' } } },
+      yAxis: { type: 'value', min: 0, max: 1, axisLabel: { color: '#6f6c85', formatter: x => Math.round(x * 100) + '%' }, splitLine: { lineStyle: { color: '#f0ebf7' } } },
+      series: [{ type: 'line', data: F.cross, connectNulls: true, smooth: .3, showSymbol: false, lineStyle: { width: 3, color: COL[2] }, areaStyle: { color: 'rgba(239,143,107,.15)' } }],
+    });
   }
-}
 
-addEventListener('resize', () => charts.forEach(c => c.resize()));
-if (!D) { document.getElementById('main').innerHTML = '<div class="empty">data.js not found. Run pipeline.py first.</div>'; }
-else { renderTop(); renderList(); renderKw(); renderMain(); if (D.meta.live) setInterval(() => location.reload(), 60000); }
+  function renderFeed(live) {
+    const allPosts = Array.isArray(live.latest_posts) ? live.latest_posts : [];
+    const counts = { all: allPosts.length, positive: 0, neutral: 0, negative: 0 };
+    allPosts.forEach(p => {
+      if (p.sentiment_label === 'positive' || p.sentiment_label === 'neutral' || p.sentiment_label === 'negative') {
+        counts[p.sentiment_label]++;
+      }
+    });
+    const labels = { all: 'All', positive: 'Positive', neutral: 'Neutral', negative: 'Negative' };
+    document.querySelectorAll('#feedFilters .fpill').forEach(btn => {
+      const f = btn.dataset.f;
+      btn.textContent = `${labels[f]} (${counts[f] ?? 0})`;
+      btn.classList.toggle('on', f === feedFilter);
+      btn.setAttribute('aria-pressed', String(f === feedFilter));
+    });
+
+    const q = norm(feedQuery.trim());
+    const clearBtn = document.getElementById('clearSearch');
+    if (clearBtn) clearBtn.style.display = feedQuery ? 'inline-block' : 'none';
+    const filtered = allPosts.filter(p => {
+      if (feedFilter !== 'all' && p.sentiment_label !== feedFilter) return false;
+      if (!q) return true;
+      const sentScore = p.sentiment != null ? `${p.sentiment > 0 ? '+' : ''}${Number(p.sentiment).toFixed(2)}` : 'unscored';
+      const haystack = norm(
+        `${p.text} ${p.user} ${p.lang} ${p.sentiment_label} ${sentScore} ${p.emotion} ${p.stance} ${p.platform} ${p.segment} ${p.created_at}`
+      );
+      return haystack.includes(q);
+    });
+    const defaultCap = (feedFilter === 'all' && !q && !showAllFeed) ? 30 : filtered.length;
+    const shown = filtered.slice(0, defaultCap);
+    const totalStored = Number(live.total_db_posts || allPosts.length);
+    document.getElementById('feedSub').textContent =
+      `Showing ${shown.length} of ${filtered.length} matching posts (${totalStored} total in live.db` +
+      (D && D.meta && D.meta.handles_hidden === false ? ', real handles shown)' : ', handles hashed)');
+
+    const container = document.getElementById('feed');
+    if (!shown.length) {
+      if (allPosts.length) {
+        const ctxMsg = q ? ` for “${esc(feedQuery.trim())}”` : '';
+        const filtMsg = feedFilter !== 'all' ? ` in ${esc(labels[feedFilter] || feedFilter)}` : '';
+        container.innerHTML = `<div class="empty"><b>No matching posts found</b>${ctxMsg}${filtMsg}.<br><button class="ctrl-btn" type="button" id="resetFeedFilters" style="margin-top:10px">Clear search &amp; filters</button></div>`;
+        const resetBtn = document.getElementById('resetFeedFilters');
+        if (resetBtn) {
+          resetBtn.onclick = () => {
+            feedQuery = '';
+            feedFilter = 'all';
+            showAllFeed = false;
+            const input = document.getElementById('feedSearch');
+            if (input) input.value = '';
+            saveState();
+            renderFeed(live);
+          };
+        }
+      } else {
+        container.innerHTML = '<div class="empty">No collected posts available yet. Run <code>live.py</code> to populate <code>live.db</code>.</div>';
+      }
+      return;
+    }
+    const moreBtn = (feedFilter === 'all' && !q && filtered.length > 30)
+      ? `<div class="feed-more"><button class="ctrl-btn" type="button" id="toggleFeedMore">${showAllFeed ? 'Show latest 30' : `Show all ${filtered.length} posts`}</button></div>`
+      : '';
+    container.innerHTML = `<div class="feed-grid">${shown.map(p => {
+      const sCls = p.sentiment_label === 'positive' ? 'pos' : p.sentiment_label === 'negative' ? 'neg' : 'neu';
+      const sTxt = p.sentiment != null ? `${p.sentiment > 0 ? '+' : ''}${Number(p.sentiment).toFixed(2)}` : 'unscored';
+      const ts = String(p.created_at || '').replace('T', ' ').slice(0, 16);
+      const fullText = String(p.text || '');
+      const isLong = fullText.length > 280;
+      const matchDeep = Boolean(q && isLong && norm(fullText.slice(280)).includes(q));
+      const isExpanded = expandedPosts.has(p.id) || matchDeep;
+      const displayText = (isLong && !isExpanded) ? fullText.slice(0, 280).trimEnd() + '…' : fullText;
+      const readMoreBtn = isLong && !matchDeep
+        ? `<button class="read-more" type="button" data-expand="${p.id}">${isExpanded ? 'Show less' : 'Read more'}</button>`
+        : '';
+      return `<article class="feed-item">
+        <p>${esc(displayText)}${readMoreBtn}</p>
+        <div class="feed-meta">
+          <span class="tag ${sCls}">${esc(p.sentiment_label)} ${esc(sTxt)}</span>
+          ${p.stance ? `<span class="tag neu">${esc(p.stance)}</span>` : ''}
+          ${p.emotion && p.emotion !== 'unscored' ? `<span class="tag neu">${esc(p.emotion)}</span>` : ''}
+          ${p.sarcasm ? '<span class="tag">sarcasm?</span>' : ''}
+          <span class="tag plat">${esc(p.platform || 'telegram')}</span>
+          <span>${esc(p.user)}</span>
+          ${p.lang ? `<span>· ${esc(p.lang)}</span>` : ''}
+          ${ts ? `<time datetime="${esc(p.created_at)}">· ${esc(ts)}</time>` : ''}
+        </div>
+      </article>`;
+    }).join('')}</div>${moreBtn}`;
+    container.querySelectorAll('.read-more').forEach(btn => {
+      btn.onclick = () => {
+        const pid = +btn.dataset.expand;
+        if (expandedPosts.has(pid)) expandedPosts.delete(pid);
+        else expandedPosts.add(pid);
+        renderFeed(live);
+      };
+    });
+    const btnMore = document.getElementById('toggleFeedMore');
+    if (btnMore) {
+      btnMore.onclick = () => {
+        showAllFeed = !showAllFeed;
+        renderFeed(live);
+      };
+    }
+  }
+
+  function renderAll() {
+    if (!D) { renderMissingData(); return; }
+    if (D.meta && D.meta.synthetic) {
+      renderEmptyState(
+        'Synthetic data blocked',
+        'live-wait',
+        'Synthetic sample data is excluded from the live dashboard.',
+        'Set <code>TG_API_ID</code> and <code>TG_API_HASH</code>, then run <code>python live.py --channels &lt;channel_name&gt; --once --fast</code> to load actual Telegram analytics. Original sample files remain untouched in <code>data/sample/</code>.',
+        'waiting for real Telegram data'
+      );
+      return;
+    }
+    const live = getLiveSummary();
+    if ((live.status === 'empty' || live.status === 'error') && !Number(live.total_db_posts || 0) && !(D.narratives && D.narratives.length)) {
+      renderEmptyState(
+        live.status === 'error' ? 'Fetch error' : 'Waiting for Telegram data',
+        live.status === 'error' ? 'live-err' : 'live-wait',
+        live.status === 'error' ? 'Live Telegram fetch unavailable:' : 'No actual Telegram data yet.',
+        esc(live.error || 'Connect Telegram API credentials and run live.py to begin collecting real posts.'),
+        'waiting for Telegram fetch'
+      );
+      return;
+    }
+    renderTop(live);
+    disposeCharts();
+    renderOverview(live);
+    renderList();
+    renderKw();
+    renderMain();
+    renderFeed(live);
+  }
+
+  function updateRefreshUI() {
+    const btn = document.getElementById('toggleRefresh');
+    const rBtn = document.getElementById('refreshNow');
+    const cd = document.getElementById('countdown');
+    const note = document.getElementById('refreshStatus');
+    btn.textContent = `Auto-refresh: ${autoRefresh ? 'ON' : 'OFF'}`;
+    btn.setAttribute('aria-pressed', String(autoRefresh));
+    rBtn.disabled = isRefreshing;
+    rBtn.textContent = isRefreshing ? 'Reloading…' : 'Refresh Now';
+    cd.textContent = isRefreshing ? 'Loading…' : (autoRefresh ? `Next: ${remaining}s` : 'Paused');
+    if (fetchError) {
+      note.textContent = `${fetchError} (does not run Telegram collection)`;
+      note.className = 'refresh-note err';
+    } else if (lastReloadNote) {
+      note.textContent = `${lastReloadNote} · reloads saved data only (run live.py to fetch new Telegram posts)`;
+      note.className = 'refresh-note';
+    } else {
+      note.textContent = canFetchJson
+        ? 'Reloads latest live_data.json (run live.py to fetch new Telegram posts)'
+        : 'Reloads page from docs/live_data.js (run live.py to fetch new Telegram posts)';
+      note.className = 'refresh-note';
+    }
+  }
+
+  function reloadScriptFile() {
+    return new Promise((resolve, reject) => {
+      const prev = window.DATA;
+      const old = document.getElementById('liveDataScriptDynamic');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      const s = document.createElement('script');
+      s.id = 'liveDataScriptDynamic';
+      s.src = `live_data.js?t=${Date.now()}`;
+      s.charset = 'utf-8';
+      s.onload = () => {
+        if (window.DATA && typeof window.DATA === 'object') {
+          resolve(window.DATA);
+        } else {
+          window.DATA = prev;
+          reject(new Error('live_data.js loaded without valid window.DATA'));
+        }
+      };
+      s.onerror = () => {
+        window.DATA = prev;
+        reject(new Error('Could not load live_data.js'));
+      };
+      document.body.appendChild(s);
+    });
+  }
+
+  async function refreshData() {
+    if (isRefreshing) return;
+    saveState();
+    isRefreshing = true;
+    updateRefreshUI();
+    try {
+      let next;
+      if (canFetchJson) {
+        const res = await fetch(`live_data.json?t=${Date.now()}`, {
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' },
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        next = await res.json();
+        if (!next || typeof next !== 'object') throw new Error('Invalid JSON format');
+      } else {
+        next = await reloadScriptFile();
+      }
+      D = next;
+      window.DATA = next;
+      fetchError = null;
+      const now = new Date();
+      lastReloadNote = `Reloaded at ${now.toTimeString().slice(0, 8)} from ${canFetchJson ? 'live_data.json' : 'live_data.js'}`;
+      remaining = (next.live && next.live.refresh_seconds) || REFRESH_SEC_DEFAULT;
+      renderAll();
+    } catch (err) {
+      fetchError = `Could not reload ${canFetchJson ? 'live_data.json' : 'live_data.js'} (${err.message})`;
+      remaining = REFRESH_SEC_DEFAULT;
+      if (D) {
+        renderAll();
+      } else {
+        renderMissingData();
+      }
+    } finally {
+      isRefreshing = false;
+      updateRefreshUI();
+    }
+  }
+
+  function startTimer() {
+    clearInterval(tickTimer);
+    tickTimer = setInterval(() => {
+      if (!autoRefresh) return;
+      remaining--;
+      if (remaining <= 0) {
+        remaining = REFRESH_SEC_DEFAULT;
+        refreshData();
+      } else {
+        updateRefreshUI();
+      }
+    }, 1000);
+  }
+
+  // Bind UI events
+  loadState();
+  document.getElementById('toggleRefresh').onclick = () => {
+    autoRefresh = !autoRefresh;
+    if (autoRefresh) remaining = REFRESH_SEC_DEFAULT;
+    saveState();
+    updateRefreshUI();
+    if (D) renderTop(getLiveSummary());
+  };
+  document.getElementById('refreshNow').onclick = () => {
+    remaining = REFRESH_SEC_DEFAULT;
+    refreshData();
+  };
+  document.querySelectorAll('#feedFilters .fpill').forEach(btn => {
+    btn.onclick = () => {
+      feedFilter = btn.dataset.f;
+      saveState();
+      if (D) renderFeed(getLiveSummary());
+    };
+  });
+  const searchEl = document.getElementById('feedSearch');
+  searchEl.value = feedQuery;
+  const onSearchChange = () => {
+    feedQuery = searchEl.value;
+    if (!feedQuery.trim()) showAllFeed = false;
+    saveState();
+    if (D) renderFeed(getLiveSummary());
+  };
+  searchEl.addEventListener('input', onSearchChange);
+  searchEl.addEventListener('search', onSearchChange);
+  document.getElementById('clearSearch').onclick = () => {
+    feedQuery = '';
+    searchEl.value = '';
+    showAllFeed = false;
+    saveState();
+    if (D) renderFeed(getLiveSummary());
+    searchEl.focus();
+  };
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.getElementById('drawer').style.display = 'none';
+    }
+  });
+  let resizeTimer = null;
+  addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => charts.forEach(c => { try { c.resize(); } catch (_) {} }), 100);
+  });
+
+  if (D && D.live && D.live.refresh_seconds) {
+    remaining = D.live.refresh_seconds;
+  }
+  renderAll();
+  updateRefreshUI();
+  startTimer();
+})();
 </script>
 </body>
 </html>
