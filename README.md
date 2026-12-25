@@ -1,29 +1,67 @@
-# SocialPulse AI — Narrative Flow
+# 🌐 SocialPulse AI 
 
-Free, open-source social media analytics. One idea ties everything together: the **narrative** (a topic cluster).
-For each narrative you see mood over time (per group), audience, trend, and how it spreads between groups.
+** Narrative Flow : Turning social media conversations into meaningful insights.**
 
-## Covers the problem statement
-- **A. Collection + timeline:** X (dataset adapter), Telegram (live, Telethon), any CSV; stored in SQLite with timestamps.
-- **B. Sentiment:** positive/neutral/negative plus Anxiety, Excitement, Support, Opposition, Sadness; rule-based sarcasm flag (low confidence); mood-flip detection.
-- **C. Audience (aggregate only, small groups hidden):** language, region, age group (experimental), interests, professional background.
-- **D. Trends:** rising narratives and rising keywords/hashtags, with evidence-cited "why trending".
-- **E. Network:** replies/mentions graph, PageRank influencers, Louvain communities, spread playback, group-to-group flow.
+SocialPulse AI is an AI-powered social media analytics platform that analyses public conversations from **X and Telegram** to discover emerging narratives, understand emotions, track public sentiment, and explore how information spreads across communities.
 
-## Run
+## ✨ Key Features
+
+- **Multiplatform Data Collection:** X datasets, Telegram posts, and CSV integration.
+- **Sentiment Analysis:** Positive, neutral, and negative classification with mood scoring.
+- **Emotion Detection:** Identifies Anxiety, Excitement, Support, Opposition, and Sadness.
+- **Narrative Discovery:** Groups related conversations using machine learning.
+- **Trend Detection:** Tracks rising narratives, keywords, and hashtags.
+- **Audience Analysis:** Explores aggregate audience patterns and interests.
+- **Network Analysis:** Identifies influential accounts and communities.
+- **Narrative Spread:** Tracks how conversations move between groups.
+
+## 🧠 AI & Machine Learning
+
+- **Sentiment Model:** XLM-RoBERTa
+- **Emotion Model:** Emotion-XLMR3
+- **Topic Discovery:** TF-IDF + K-Means
+- **Influence Analysis:** PageRank
+- **Community Detection:** Louvain Algorithm
+
+**Model Evaluation:** 63% sentiment accuracy on 60 manually reviewed posts, compared with a 43% word-list baseline. Emotion model accuracy has not yet been independently evaluated.
+
+## 🛠️ Technology Stack
+
+Python · Pandas · NumPy · Hugging Face · Scikit-learn · NetworkX · Telethon · SQLite · HTML · CSS · JavaScript · ECharts · Cytoscape.js · Git · GitHub
+
+## 🚀 Run Locally
+
+**Prerequisites:** Python 3.11+ and a web browser.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Nidhi-z/socialpulse-ai.git
+cd socialpulse-ai
 ```
-pip install -r requirements.txt
-python make_sample.py
-python pipeline.py --synthetic --fast
-# open docs/index.html
+
+### 2. Start the Local Server
+
+```bash
+python -m http.server 8000
 ```
-Real data and Telegram: see START_HERE.md.
 
-## Layout
-`pipeline.py` main code · `schema.sql` database · `telegram_fetch.py`, `live.py` live data · `evaluate.py` accuracy · `docs/` dashboard (GitHub Pages)
+Open `http://localhost:8000/docs/` in your browser to explore the dashboards.
 
-## Privacy
-Public data only, hashed user IDs, aggregate stats, groups under 5 hidden.
+No dependency installation is required just to view the pre-generated dashboards.
 
-## Limitations
-Sarcasm/age/region are weak heuristics. Graph is reply/mention based. X data via recorded dataset (API is paid).
+### 3. Explore the Full Project
+
+For actual X dataset processing, live Telegram collection, AI model setup, and optional synthetic testing, refer to **[START_HERE.md](START_HERE.md)**.
+
+## 🌐 Project Link
+
+- **Live Demo:** https://nidhi-z.github.io/socialpulse-ai/
+
+## 🔐 Privacy & Limitations
+
+Uses public data, hashed account identifiers, and aggregate insights. Small groups are hidden. Sarcasm detection and demographic estimates are experimental. Telegram collection focuses on public channel posts, while network analysis uses available reply and mention interactions.
+
+---
+
+**SocialPulse AI — See the story behind every conversation.** 
